@@ -1,0 +1,3731 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameVolt - Игровая платформа</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bg-dark: #0d0d0d;
+            --bg-card: #1a1a1a;
+            --bg-hover: #252525;
+            --accent: #ccff00;
+            --accent2: #ff3fac;
+            --accent3: #31d6ff;
+            --text: #ffffff;
+            --text-dim: #888;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* РАДУЖНАЯ ГАЛОЧКА - SVG версия */
+        .rainbow-check {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            margin-left: 5px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff0000, #ff8800, #ffff00, #00ff00, #00ffff, #0088ff, #8800ff, #ff0088, #ff0000);
+            background-size: 400% 400%;
+            animation: rainbowMove 2s linear infinite, pulse 1s ease-in-out infinite, glow 2s ease-in-out infinite;
+            box-shadow: 0 0 10px rgba(255,255,255,0.5), 0 0 20px rgba(204,255,0,0.3), 0 0 30px rgba(255,0,255,0.2);
+            position: relative;
+        }
+        
+        .rainbow-check::before {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 50%;
+            background: inherit;
+            background-size: inherit;
+            animation: inherit;
+            filter: blur(4px);
+            opacity: 0.6;
+            z-index: -1;
+        }
+        
+        .rainbow-check::after {
+            content: '';
+            width: 10px;
+            height: 6px;
+            border-left: 2.5px solid white;
+            border-bottom: 2.5px solid white;
+            transform: rotate(-45deg) translateY(-1px);
+            filter: drop-shadow(0 0 2px rgba(0,0,0,0.8));
+        }
+        
+        @keyframes glow {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.3); }
+        }
+        
+        @keyframes rainbowMove {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 400% 50%; }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        /* Хедер */
+        header {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%);
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid var(--accent);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            background: linear-gradient(45deg, var(--accent), var(--accent3));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+        }
+        
+        .header-center {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box input {
+            background: var(--bg-card);
+            border: 1px solid #333;
+            padding: 10px 40px 10px 15px;
+            border-radius: 25px;
+            color: white;
+            width: 300px;
+            outline: none;
+            transition: all 0.3s;
+        }
+        
+        .search-box input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(204, 255, 0, 0.3);
+        }
+        
+        .search-box button {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--accent);
+            cursor: pointer;
+            font-size: 18px;
+        }
+        
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--bg-card);
+            border-radius: 10px;
+            margin-top: 5px;
+            max-height: 400px;
+            overflow-y: auto;
+            display: none;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            z-index: 1001;
+        }
+        
+        .search-results.active { display: block; }
+        
+        .search-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 15px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .search-item:hover { background: var(--bg-hover); }
+        
+        .search-item img {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+        
+        nav {
+            display: flex;
+            gap: 10px;
+        }
+        
+        nav a, nav button {
+            color: var(--text-dim);
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+        }
+        
+        nav a:hover, nav button:hover {
+            color: var(--accent);
+            background: rgba(204, 255, 0, 0.1);
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 10px 25px;
+            border-radius: 25px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, var(--accent), #aadd00);
+            color: black;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(204, 255, 0, 0.4);
+        }
+        
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text);
+            border: 1px solid #444;
+        }
+        
+        .btn-secondary:hover {
+            border-color: var(--accent);
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid var(--accent);
+            object-fit: cover;
+        }
+        
+        /* Основной контент */
+        main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+        
+        .page { display: none; }
+        .page.active { display: block; }
+        
+        .section-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title span { font-size: 28px; }
+        
+        /* Топы */
+        .tops-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .top-card {
+            background: var(--bg-card);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid #333;
+        }
+        
+        .top-card h3 {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .top-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            background: var(--bg-hover);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .top-item:hover {
+            transform: translateX(5px);
+            border-left: 3px solid var(--accent);
+        }
+        
+        .top-rank {
+            font-size: 20px;
+            font-weight: bold;
+            width: 30px;
+            text-align: center;
+        }
+        
+        .top-rank.gold { color: #ffd700; }
+        .top-rank.silver { color: #c0c0c0; }
+        .top-rank.bronze { color: #cd7f32; }
+        
+        .top-item img {
+            width: 45px;
+            height: 45px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+        
+        .top-info { flex: 1; }
+        .top-info h4 { font-size: 14px; margin-bottom: 3px; }
+        .top-info p { font-size: 12px; color: var(--text-dim); }
+        
+        /* Игры */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        
+        .game-card {
+            background: var(--bg-card);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 1px solid #333;
+        }
+        
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(204, 255, 0, 0.2);
+            border-color: var(--accent);
+        }
+        
+        .game-cover {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+        }
+        
+        .game-info {
+            padding: 15px;
+        }
+        
+        .game-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .game-author {
+            color: var(--text-dim);
+            font-size: 13px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .game-stats {
+            display: flex;
+            gap: 15px;
+            font-size: 13px;
+            color: var(--text-dim);
+        }
+        
+        .game-stats span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-dim);
+        }
+        
+        .empty-state .icon { font-size: 80px; margin-bottom: 20px; }
+        .empty-state h3 { font-size: 24px; margin-bottom: 10px; color: var(--text); }
+        .empty-state p { margin-bottom: 20px; }
+        
+        /* Модальные окна */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal.active { display: flex; }
+        
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            border: 1px solid #333;
+            animation: modalIn 0.3s ease;
+        }
+        
+        .modal-content.large {
+            max-width: 900px;
+        }
+        
+        .modal-content.xlarge {
+            max-width: 95%;
+            max-height: 95vh;
+        }
+        
+        @keyframes modalIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            cursor: pointer;
+            color: var(--text-dim);
+            transition: color 0.3s;
+        }
+        
+        .modal-close:hover { color: var(--accent); }
+        
+        .modal h2 {
+            margin-bottom: 25px;
+            font-size: 24px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-dim);
+        }
+        
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid #444;
+            background: var(--bg-dark);
+            color: white;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            border-color: var(--accent);
+        }
+        
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .code-inputs {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        .code-inputs input {
+            width: 60px;
+            height: 60px;
+            text-align: center;
+            font-size: 28px;
+            font-weight: bold;
+            border-radius: 12px;
+            border: 2px solid #444;
+            background: var(--bg-dark);
+            color: var(--accent);
+        }
+        
+        .code-inputs input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(204,255,0,0.3);
+        }
+        
+        .resend-code {
+            text-align: center;
+            margin-top: 15px;
+        }
+        
+        .resend-code button {
+            background: none;
+            border: none;
+            color: var(--accent);
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        
+        .resend-code button:disabled {
+            color: var(--text-dim);
+            cursor: not-allowed;
+            text-decoration: none;
+        }
+        
+        /* Админ панель */
+        .admin-panel {
+            background: linear-gradient(135deg, #1a0a2e 0%, #0d0d0d 100%);
+            border-radius: 20px;
+            padding: 25px;
+            border: 2px solid #8800ff;
+            margin-bottom: 30px;
+        }
+        
+        .admin-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .admin-header h2 {
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .admin-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .admin-tab {
+            padding: 12px 24px;
+            border-radius: 12px;
+            border: 1px solid #444;
+            background: var(--bg-dark);
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        
+        .admin-tab:hover {
+            border-color: #8800ff;
+            background: rgba(136, 0, 255, 0.2);
+        }
+        
+        .admin-tab.active {
+            background: linear-gradient(45deg, #8800ff, #ff00ff);
+            border-color: transparent;
+        }
+        
+        .admin-content > div {
+            display: none;
+        }
+        
+        .admin-content > div.active {
+            display: block;
+        }
+        
+        .effects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .effect-btn {
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid #444;
+            background: var(--bg-card);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .effect-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(136, 0, 255, 0.3);
+        }
+        
+        .effect-btn .icon {
+            font-size: 35px;
+            display: block;
+            margin-bottom: 10px;
+        }
+        
+        .effect-btn .name {
+            font-size: 13px;
+            color: var(--text-dim);
+        }
+        
+        /* Кинотеатр для мультфильмов */
+        .cinema {
+            background: #000;
+            border-radius: 20px;
+            padding: 20px;
+            position: relative;
+        }
+        
+        .cinema-screen {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            border: 3px solid #333;
+        }
+        
+        .cinema-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .cinema-btn {
+            padding: 12px 25px;
+            border-radius: 25px;
+            border: none;
+            background: linear-gradient(45deg, var(--accent), var(--accent3));
+            color: black;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .cinema-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .cinema-btn.active {
+            background: linear-gradient(45deg, #ff3fac, #ff8800);
+        }
+        
+        /* Анимации для мультфильмов */
+        .cartoon-character {
+            position: absolute;
+            font-size: 60px;
+            transition: all 0.5s ease;
+        }
+        
+        .speech-bubble {
+            position: absolute;
+            background: white;
+            color: black;
+            padding: 15px 20px;
+            border-radius: 20px;
+            max-width: 300px;
+            font-size: 16px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+        
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 30px;
+            border: 10px solid transparent;
+            border-top-color: white;
+        }
+        
+        /* Эффекты - контейнер */
+        .effects-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9999;
+            overflow: hidden;
+        }
+        
+        .effect-element {
+            position: absolute;
+            animation-fill-mode: forwards;
+        }
+        
+        /* Профиль */
+        .profile-header {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+            background: var(--bg-card);
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .profile-avatar-wrapper {
+            position: relative;
+        }
+        
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--accent);
+        }
+        
+        .avatar-upload {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 36px;
+            height: 36px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            transition: transform 0.3s;
+        }
+        
+        .avatar-upload:hover { transform: scale(1.1); }
+        .avatar-upload input { display: none; }
+        
+        .profile-info h1 {
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .profile-stats {
+            display: flex;
+            gap: 30px;
+            margin-top: 15px;
+        }
+        
+        .profile-stat {
+            text-align: center;
+        }
+        
+        .profile-stat .num {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--accent);
+        }
+        
+        .profile-stat .label {
+            font-size: 13px;
+            color: var(--text-dim);
+        }
+        
+        /* Социальные сети */
+        .social-links {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .social-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #333;
+            background: var(--bg-dark);
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            font-size: 18px;
+        }
+        
+        .social-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .social-btn.vk:hover { border-color: #0077ff; color: #0077ff; }
+        .social-btn.youtube:hover { border-color: #ff0000; color: #ff0000; }
+        .social-btn.tiktok:hover { border-color: #ff0050; color: #ff0050; }
+        .social-btn.instagram:hover { border-color: #e1306c; color: #e1306c; }
+        
+        .social-btn.active.vk { border-color: #0077ff; color: #0077ff; background: rgba(0,119,255,0.1); }
+        .social-btn.active.youtube { border-color: #ff0000; color: #ff0000; background: rgba(255,0,0,0.1); }
+        .social-btn.active.tiktok { border-color: #ff0050; color: #ff0050; background: rgba(255,0,80,0.1); }
+        .social-btn.active.instagram { border-color: #e1306c; color: #e1306c; background: rgba(225,48,108,0.1); }
+        
+        .social-btn.add {
+            border-style: dashed;
+        }
+        
+        .edit-bio-btn {
+            background: none;
+            border: 1px solid #444;
+            color: var(--text-dim);
+            padding: 5px 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-left: 10px;
+            transition: all 0.3s;
+        }
+        
+        .edit-bio-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        
+        .badge.admin {
+            background: linear-gradient(45deg, #ff00ff, #8800ff);
+        }
+        
+        .badge.dev {
+            background: linear-gradient(45deg, var(--accent), var(--accent3));
+            color: black;
+        }
+        
+        /* Страница игры */
+        .game-page-header {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .game-main-cover {
+            width: 100%;
+            aspect-ratio: 16/9;
+            object-fit: cover;
+            border-radius: 15px;
+        }
+        
+        .game-sidebar {
+            background: var(--bg-card);
+            border-radius: 15px;
+            padding: 25px;
+        }
+        
+        .game-sidebar h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .download-btn {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(45deg, var(--accent), #aadd00);
+            color: black;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+        
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(204,255,0,0.4);
+        }
+        
+        .file-list {
+            margin-top: 15px;
+        }
+        
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            background: var(--bg-dark);
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .file-item .file-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .file-type {
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .file-type.apk { background: #4CAF50; }
+        .file-type.exe { background: #2196F3; }
+        .file-type.zip { background: #FF9800; }
+        
+        /* Факты */
+        .fact-display {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        .fact-display .category {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+        
+        .fact-display .fact-text {
+            font-size: 20px;
+            line-height: 1.6;
+            max-width: 600px;
+        }
+        
+        .fact-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .fact-btn {
+            padding: 12px 20px;
+            border-radius: 25px;
+            border: 1px solid #444;
+            background: var(--bg-card);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .fact-btn:hover {
+            background: var(--accent);
+            color: black;
+        }
+        
+        /* Список пользователей/игр в админке */
+        .admin-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .admin-list-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            background: var(--bg-dark);
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .admin-list-item .info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .admin-list-item img {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        .admin-list-item .actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .admin-list-item .actions button {
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+        
+        .btn-verify { background: var(--accent); color: black; }
+        .btn-admin { background: #8800ff; color: white; }
+        .btn-ban { background: #ff4444; color: white; }
+        .btn-delete { background: #ff4444; color: white; }
+        
+        /* Matrix эффект */
+        .matrix-rain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            z-index: 9998;
+        }
+        
+        .matrix-column {
+            position: absolute;
+            top: -100%;
+            color: #00ff00;
+            font-family: monospace;
+            font-size: 20px;
+            text-shadow: 0 0 10px #00ff00;
+            animation: matrixFall linear forwards;
+            white-space: nowrap;
+        }
+        
+        @keyframes matrixFall {
+            to { top: 100%; }
+        }
+        
+        /* Глитч эффект */
+        .glitch-effect {
+            animation: glitch 0.3s infinite;
+        }
+        
+        @keyframes glitch {
+            0% { transform: translate(0); filter: hue-rotate(0deg); }
+            20% { transform: translate(-5px, 5px); filter: hue-rotate(90deg); }
+            40% { transform: translate(5px, -5px); filter: hue-rotate(180deg); }
+            60% { transform: translate(-5px, -5px); filter: hue-rotate(270deg); }
+            80% { transform: translate(5px, 5px); filter: hue-rotate(360deg); }
+            100% { transform: translate(0); filter: hue-rotate(0deg); }
+        }
+        
+        /* Другие эффекты */
+        .shake-effect { animation: shake 0.5s infinite; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px) rotate(-1deg); }
+            75% { transform: translateX(10px) rotate(1deg); }
+        }
+        
+        .flip-effect { transform: scaleY(-1); }
+        .spin-effect { animation: spin 2s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        .blur-effect { filter: blur(3px); }
+        .invert-effect { filter: invert(1); }
+        .grayscale-effect { filter: grayscale(1); }
+        .wave-effect { animation: wave 2s ease-in-out infinite; }
+        @keyframes wave {
+            0%, 100% { transform: translateY(0) rotate(0); }
+            25% { transform: translateY(-10px) rotate(2deg); }
+            75% { transform: translateY(10px) rotate(-2deg); }
+        }
+        
+        .disco-effect { animation: disco 0.5s infinite; }
+        @keyframes disco {
+            0% { filter: hue-rotate(0deg) saturate(2); }
+            100% { filter: hue-rotate(360deg) saturate(2); }
+        }
+        
+        .zoom-effect { animation: zoom 1s infinite; }
+        @keyframes zoom {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        
+        .drunk-effect { animation: drunk 2s ease-in-out infinite; }
+        @keyframes drunk {
+            0%, 100% { transform: rotate(0) skew(0); }
+            25% { transform: rotate(1deg) skew(2deg); }
+            75% { transform: rotate(-1deg) skew(-2deg); }
+        }
+        
+        /* Объявление */
+        .announcement {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(45deg, #ff3fac, #8800ff);
+            padding: 20px 40px;
+            border-radius: 15px;
+            z-index: 3000;
+            animation: slideDown 0.5s ease;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+        
+        @keyframes slideDown {
+            from { transform: translateX(-50%) translateY(-100px); opacity: 0; }
+            to { transform: translateX(-50%) translateY(0); opacity: 1; }
+        }
+        
+        /* Категории фильтры */
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: 1px solid #444;
+            background: transparent;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--accent);
+            color: black;
+            border-color: var(--accent);
+        }
+        
+        /* Промокод */
+        .promo-section {
+            background: linear-gradient(135deg, #2a1a4a, #1a0a2e);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #8800ff;
+        }
+        
+        .promo-section h3 {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .promo-input-group {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .promo-input-group input {
+            flex: 1;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid #444;
+            background: var(--bg-dark);
+            color: white;
+        }
+        
+        /* Футер */
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-dim);
+            border-top: 1px solid #333;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+    <div class="effects-container" id="effectsContainer"></div>
+    
+    <header>
+        <div class="logo" onclick="showPage('home')">
+                <svg width="32" height="32" viewBox="0 0 32 32" style="vertical-align: middle; margin-right: 8px;">
+                    <rect x="2" y="8" width="28" height="18" rx="4" fill="#ccff00"/>
+                    <circle cx="10" cy="17" r="4" fill="#1a1a1a"/>
+                    <rect x="18" y="13" width="3" height="8" rx="1" fill="#1a1a1a"/>
+                    <rect x="23" y="13" width="3" height="8" rx="1" fill="#1a1a1a"/>
+                    <circle cx="10" cy="17" r="2" fill="#ccff00"/>
+                </svg>
+                GameVolt
+            </div>
+        
+        <div class="header-center">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Поиск игр..." oninput="searchGames()">
+                <button>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="M21 21l-4.35-4.35"/>
+                    </svg>
+                </button>
+                <div class="search-results" id="searchResults"></div>
+            </div>
+            
+            <nav>
+                <a href="#" onclick="showPage('home')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 5px;">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <polyline points="9 22 9 12 15 12 15 22"/>
+                    </svg>
+                    Главная
+                </a>
+                <a href="#" onclick="showPage('games')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 5px;">
+                        <rect x="2" y="6" width="20" height="12" rx="2"/>
+                        <circle cx="8" cy="12" r="2"/>
+                        <path d="M16 10v4M14 12h4"/>
+                    </svg>
+                    Игры
+                </a>
+                <a href="#" onclick="showPage('top')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 5px;">
+                        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5C7 4 7 7 7 7"/>
+                        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5C17 4 17 7 17 7"/>
+                        <path d="M4 22h16"/>
+                        <path d="M10 22V8h4v14"/>
+                        <path d="M8 8h8l-1-4H9L8 8z"/>
+                    </svg>
+                    Топы
+                </a>
+            </nav>
+        </div>
+        
+        <div class="header-right" id="headerRight">
+            <button class="btn btn-secondary" onclick="openModal('loginModal')">Войти</button>
+            <button class="btn btn-primary" onclick="openModal('registerModal')">Регистрация</button>
+        </div>
+    </header>
+    
+    <main>
+        <!-- Главная -->
+        <div class="page active" id="homePage">
+            <div id="adminPanel"></div>
+            
+            <h2 class="section-title"><span>🔥</span> Добро пожаловать в GameVolt!</h2>
+            <p style="color: var(--text-dim); margin-bottom: 30px;">Платформа для инди-разработчиков. Загружайте и скачивайте игры бесплатно!</p>
+            
+            <div class="tops-grid" id="homeTops"></div>
+            
+            <h2 class="section-title"><span>🎮</span> Последние игры</h2>
+            <div class="games-grid" id="homeGames"></div>
+        </div>
+        
+        <!-- Все игры -->
+        <div class="page" id="gamesPage">
+            <h2 class="section-title"><span>🎮</span> Все игры</h2>
+            
+            <div class="filters" id="categoryFilters"></div>
+            
+            <div class="games-grid" id="allGames"></div>
+        </div>
+        
+        <!-- Топы -->
+        <div class="page" id="topPage">
+            <h2 class="section-title"><span>🏆</span> Топ игр</h2>
+            <div class="tops-grid" id="topCharts"></div>
+        </div>
+        
+        <!-- Профиль -->
+        <div class="page" id="profilePage">
+            <div class="profile-header" id="profileHeader"></div>
+            
+            <div class="promo-section" id="promoSection">
+                <h3>🎁 Промокод</h3>
+                <div class="promo-input-group">
+                    <input type="text" id="promoInput" placeholder="Введите промокод...">
+                    <button class="btn btn-primary" onclick="applyPromo()">Применить</button>
+                </div>
+            </div>
+            
+            <h2 class="section-title"><span>🎮</span> Мои игры</h2>
+            <div class="games-grid" id="myGames"></div>
+        </div>
+        
+        <!-- Страница игры -->
+        <div class="page" id="gameDetailPage">
+            <div id="gameDetail"></div>
+        </div>
+    </main>
+    
+    <footer>
+        <p>© 2024 GameVolt. Все права защищены. Сделано с ❤️ для геймеров</p>
+    </footer>
+    
+    <!-- Модальные окна -->
+    
+    <!-- Вход -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal('loginModal')">&times;</span>
+            <h2>👋 Вход</h2>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="loginEmail" placeholder="your@email.com">
+            </div>
+            <div class="form-group">
+                <label>Пароль</label>
+                <input type="password" id="loginPassword" placeholder="••••••••">
+            </div>
+            <button class="btn btn-primary" style="width: 100%;" onclick="login()">Войти</button>
+            <p style="text-align: center; margin-top: 15px; color: var(--text-dim);">
+                Нет аккаунта? <a href="#" style="color: var(--accent);" onclick="closeModal('loginModal'); openModal('registerModal');">Регистрация</a>
+            </p>
+        </div>
+    </div>
+    
+    <!-- Регистрация -->
+    <div class="modal" id="registerModal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal('registerModal')">&times;</span>
+            <h2>🚀 Регистрация</h2>
+            <div id="registerStep1">
+                <div class="form-group">
+                    <label>Имя пользователя</label>
+                    <input type="text" id="regUsername" placeholder="GameMaster">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="regEmail" placeholder="your@email.com">
+                </div>
+                <div class="form-group">
+                    <label>Пароль</label>
+                    <input type="password" id="regPassword" placeholder="••••••••">
+                </div>
+                <button class="btn btn-primary" style="width: 100%;" onclick="sendVerificationCode()">Получить код</button>
+            </div>
+            <div id="registerStep2" style="display: none;">
+                <p style="text-align: center; margin-bottom: 20px; color: var(--text-dim);">
+                    Код отправлен на <span id="emailDisplay"></span>
+                </p>
+                <div class="code-inputs">
+                    <input type="text" maxlength="1" id="code1" oninput="moveToNext(1)">
+                    <input type="text" maxlength="1" id="code2" oninput="moveToNext(2)">
+                    <input type="text" maxlength="1" id="code3" oninput="moveToNext(3)">
+                    <input type="text" maxlength="1" id="code4" oninput="verifyCode()">
+                </div>
+                <div class="resend-code">
+                    <button id="resendBtn" onclick="resendCode()">Отправить повторно</button>
+                </div>
+                <button class="btn btn-primary" style="width: 100%; margin-top: 20px;" onclick="verifyCode()">Подтвердить</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Загрузка игры -->
+    <div class="modal" id="uploadModal">
+        <div class="modal-content large">
+            <span class="modal-close" onclick="closeModal('uploadModal')">&times;</span>
+            <h2>📤 Загрузить игру</h2>
+            <div class="form-group">
+                <label>Название игры</label>
+                <input type="text" id="gameTitle" placeholder="Моя крутая игра">
+            </div>
+            <div class="form-group">
+                <label>Описание</label>
+                <textarea id="gameDesc" placeholder="Расскажите об игре..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Категория</label>
+                <select id="gameCategory">
+                    <option value="action">🎯 Экшен</option>
+                    <option value="adventure">🗺️ Приключения</option>
+                    <option value="puzzle">🧩 Головоломки</option>
+                    <option value="rpg">⚔️ RPG</option>
+                    <option value="horror">👻 Хоррор</option>
+                    <option value="strategy">♟️ Стратегия</option>
+                    <option value="simulation">🏗️ Симулятор</option>
+                    <option value="other">📦 Другое</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Обложка</label>
+                <input type="file" id="gameCover" accept="image/*">
+            </div>
+            <div class="form-group">
+                <label>Файлы игры (APK, ZIP, EXE)</label>
+                <input type="file" id="gameFiles" accept=".apk,.zip,.exe" multiple>
+            </div>
+            <button class="btn btn-primary" style="width: 100%;" onclick="uploadGame()">Загрузить</button>
+        </div>
+    </div>
+    
+    <!-- Нет доступа -->
+    <div class="modal" id="noAccessModal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal('noAccessModal')">&times;</span>
+            <div style="text-align: center;">
+                <div style="font-size: 80px; margin-bottom: 20px;">🔒</div>
+                <h2>Нет доступа</h2>
+                <p style="color: var(--text-dim); margin: 20px 0;">Только верифицированные разработчики могут загружать игры. Введите промокод или дождитесь верификации от администратора.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Редактирование профиля -->
+    <div class="modal" id="editProfileModal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal('editProfileModal')">&times;</span>
+            <h2>✏️ Редактировать профиль</h2>
+            <div class="form-group">
+                <label>Описание (био)</label>
+                <textarea id="editBio" placeholder="Расскажите о себе..."></textarea>
+            </div>
+            <h3 style="margin: 20px 0 15px;">🔗 Социальные сети</h3>
+            <div class="form-group">
+                <label>ВКонтакте (ссылка)</label>
+                <input type="text" id="editVk" placeholder="https://vk.com/username">
+            </div>
+            <div class="form-group">
+                <label>YouTube (ссылка)</label>
+                <input type="text" id="editYoutube" placeholder="https://youtube.com/@channel">
+            </div>
+            <div class="form-group">
+                <label>TikTok (ссылка)</label>
+                <input type="text" id="editTiktok" placeholder="https://tiktok.com/@username">
+            </div>
+            <div class="form-group">
+                <label>Instagram (ссылка)</label>
+                <input type="text" id="editInstagram" placeholder="https://instagram.com/username">
+            </div>
+            <button class="btn btn-primary" style="width: 100%;" onclick="saveProfile()">Сохранить</button>
+        </div>
+    </div>
+    
+    <!-- Профиль другого пользователя -->
+    <div class="modal" id="userProfileModal">
+        <div class="modal-content large">
+            <span class="modal-close" onclick="closeModal('userProfileModal')">&times;</span>
+            <div id="userProfileContent"></div>
+        </div>
+    </div>
+    
+    <!-- Кинотеатр / Мультфильмы -->
+    <div class="modal" id="cinemaModal">
+        <div class="modal-content xlarge">
+            <span class="modal-close" onclick="closeModal('cinemaModal'); stopCartoon();">&times;</span>
+            <h2>🎬 Кинотеатр GameVolt</h2>
+            <div class="cinema">
+                <div class="cinema-screen" id="cinemaScreen">
+                    <p style="color: var(--text-dim);">Выберите мультфильм для просмотра</p>
+                </div>
+                <div class="cinema-controls">
+                    <button class="cinema-btn" onclick="playCartoon(1)">🎬 Что такое GameVolt?</button>
+                    <button class="cinema-btn" onclick="playCartoon(2)">🚀 Как загрузить игру</button>
+                    <button class="cinema-btn" onclick="playCartoon(3)">⭐ Путь к успеху</button>
+                    <button class="cinema-btn" onclick="playCartoon(4)">🤝 Правила сообщества</button>
+                    <button class="cinema-btn" onclick="playCartoon(5)">🎮 История геймдева</button>
+                    <button class="cinema-btn" onclick="stopCartoon()">⏹️ Стоп</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============= ДАННЫЕ =============
+        let currentUser = null;
+        let verificationCode = '';
+        let resendTimer = 0;
+        let cartoonInterval = null;
+        
+        // Загрузка данных
+        function loadData(key, defaultValue = []) {
+            try {
+                const data = localStorage.getItem(key);
+                if (!data) return defaultValue;
+                return JSON.parse(data);
+            } catch (e) { 
+                console.error('Load error:', e);
+                return defaultValue; 
+            }
+        }
+        
+        function saveData(key, data) {
+            try {
+                localStorage.setItem(key, JSON.stringify(data));
+            } catch (e) {
+                console.error('Save error:', e);
+            }
+        }
+        
+        let users = loadData('gv_users', []);
+        let games = loadData('gv_games', []);
+        
+        // ============= УВЕДОМЛЕНИЯ =============
+        function showNotification(message, type = 'info') {
+            const existing = document.querySelector('.notification');
+            if (existing) existing.remove();
+            
+            const notif = document.createElement('div');
+            notif.className = 'notification';
+            
+            const icons = {
+                success: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00ff00" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>',
+                error: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff4444" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>',
+                info: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#31d6ff" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>'
+            };
+            
+            notif.innerHTML = `${icons[type] || icons.info}<span>${message}</span>`;
+            notif.style.cssText = `
+                position: fixed;
+                top: 100px;
+                left: 50%;
+                transform: translateX(-50%) translateY(-20px);
+                background: #1a1a1a;
+                border: 1px solid ${type === 'success' ? '#00ff00' : type === 'error' ? '#ff4444' : '#31d6ff'};
+                padding: 15px 25px;
+                border-radius: 12px;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                z-index: 10001;
+                box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+                animation: notifIn 0.3s ease forwards;
+                font-size: 15px;
+            `;
+            document.body.appendChild(notif);
+            
+            setTimeout(() => {
+                notif.style.animation = 'notifOut 0.3s ease forwards';
+                setTimeout(() => notif.remove(), 300);
+            }, 3000);
+        }
+        
+        // Добавляем стили для анимации уведомлений
+        const notifStyles = document.createElement('style');
+        notifStyles.textContent = `
+            @keyframes notifIn {
+                from { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+                to { opacity: 1; transform: translateX(-50%) translateY(0); }
+            }
+            @keyframes notifOut {
+                from { opacity: 1; transform: translateX(-50%) translateY(0); }
+                to { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+            }
+            @keyframes zoomIn {
+                from { transform: scale(0); opacity: 0; }
+                to { transform: scale(1); opacity: 1; }
+            }
+            @keyframes bounceIn {
+                0% { transform: translateY(-50%) scale(0); }
+                50% { transform: translateY(-50%) scale(1.2); }
+                100% { transform: translateY(-50%) scale(1); }
+            }
+            @keyframes fadeInUp {
+                from { transform: translateX(-50%) translateY(20px); opacity: 0; }
+                to { transform: translateX(-50%) translateY(0); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(notifStyles);
+        
+        // ============= ФАКТЫ (100+ штук) =============
+        const facts = {
+            games: [
+                "Первая видеоигра 'Tennis for Two' была создана в 1958 году",
+                "Марио изначально был плотником, а не сантехником",
+                "В Minecraft продано более 238 миллионов копий",
+                "Pac-Man изначально назывался Puck-Man",
+                "GTA V заработала больше любого фильма в истории",
+                "Самая дорогая игра в разработке - Cyberpunk 2077 ($316 млн)",
+                "В World of Warcraft был виртуальный чумной карантин в 2005",
+                "Тетрис был создан советским программистом Алексеем Пажитновым",
+                "Sonic изначально был кроликом с длинными ушами",
+                "Первый Easter Egg в игре был в Adventure (1979)",
+                "В The Sims можно говорить на языке Simlish",
+                "Donkey Kong должен был быть игрой про Попая",
+                "Fortnite изначально был игрой про строительство баз",
+                "Самый длинный игровой марафон - 138 часов",
+                "Pokemon создали на основе увлечения коллекционированием насекомых",
+                "Первый чит-код появился в Contra (вверх-вверх-вниз-вниз...)",
+                "Игровая индустрия больше кино и музыки вместе взятых",
+                "Самый быстрый спидран Mario - менее 5 минут",
+                "Angry Birds скачали более 4.5 миллиардов раз",
+                "Creeper в Minecraft - это баг текстуры свиньи",
+                "В Dark Souls нет паузы, даже в меню инвентаря",
+                "Легендарная игра E.T. чуть не убила игровую индустрию",
+                "Link из Zelda назван в честь гольфиста",
+                "В Skyrim более 60,000 строк диалогов",
+                "DOOM (1993) установлен на холодильниках и банкоматах"
+            ],
+            tech: [
+                "Первый компьютер весил 30 тонн",
+                "Первый домен .com зарегистрирован в 1985",
+                "В интернете около 4.66 миллиардов пользователей",
+                "Первый смартфон появился в 1992 году",
+                "Google обрабатывает 8.5 миллиардов запросов в день",
+                "Первый email отправлен в 1971 году",
+                "WiFi расшифровывается как 'Wireless Fidelity'",
+                "Первый вирус назывался 'Creeper' (1971)",
+                "YouTube загружает 500 часов видео каждую минуту",
+                "Первый мобильный звонок сделан в 1973",
+                "92% всех денег существует только в цифровом виде",
+                "Первая веб-страница ещё работает (info.cern.ch)",
+                "Amazon начинался как книжный магазин",
+                "Первый баннер в интернете появился в 1994",
+                "GPS изначально был только для военных",
+                "Bluetooth назван в честь датского короля",
+                "Первый смайлик :) появился в 1982 году",
+                "Linux написан финским студентом в 21 год",
+                "Первая флешка вмещала только 8 МБ",
+                "Каждый день создаётся 2.5 квинтиллиона байт данных"
+            ],
+            space: [
+                "На Венере день длиннее года",
+                "В космосе полная тишина",
+                "Следы на Луне останутся на миллионы лет",
+                "Солнце составляет 99.86% массы Солнечной системы",
+                "На Марсе закаты голубого цвета",
+                "Юпитер мог бы вместить 1300 Земель",
+                "Свет от Солнца идёт до Земли 8 минут",
+                "В космосе более 100 миллиардов галактик",
+                "Нейтронная звезда весит как 1 млрд тонн на ложку",
+                "МКС летит со скоростью 28,000 км/ч",
+                "На Сатурне идут алмазные дожди",
+                "Космос начинается на высоте 100 км",
+                "Человек может выжить в космосе 90 секунд",
+                "На орбите Земли более 8000 единиц мусора",
+                "Первое селфи в космосе сделал Базз Олдрин",
+                "Во Вселенной больше звёзд, чем песчинок на Земле",
+                "Чёрная дыра может затянуть целую галактику",
+                "Плутон меньше России по площади",
+                "День на Меркурии = 59 земных дней",
+                "Астронавты растут в космосе на 5 см"
+            ],
+            animals: [
+                "Осьминог имеет три сердца",
+                "Коровы могут подниматься по лестнице, но не спускаться",
+                "Улитка может спать 3 года",
+                "Дельфины спят с одним открытым глазом",
+                "Муравьи никогда не спят",
+                "Горбатые киты поют песни",
+                "У страуса глаза больше мозга",
+                "Крокодилы не могут высунуть язык",
+                "Бабочки ощущают вкус ногами",
+                "Кошки проводят 70% жизни во сне",
+                "Сердце креветки в голове",
+                "Слоны единственные не умеют прыгать",
+                "Акулы старше динозавров на 200 млн лет",
+                "Пчёлы могут узнавать человеческие лица",
+                "Морские коньки спариваются на всю жизнь",
+                "Гепарды не умеют рычать, только мяукать",
+                "Собаки понимают 250 слов и жестов",
+                "Коалы спят 22 часа в сутки",
+                "У омаров кровь голубого цвета",
+                "Попугаи дают имена своим детям"
+            ],
+            history: [
+                "Клеопатра жила ближе к iPhone, чем к пирамидам",
+                "Оксфорду больше лет, чем империи ацтеков",
+                "Мечи викингов сделаны из метеоритного железа",
+                "Древние римляне чистили зубы мочой",
+                "В древнем Египте мухобойки делали из жирафов",
+                "Наполеон однажды был атакован кроликами",
+                "Ацтеки использовали какао как валюту",
+                "Пирамиды были белыми и блестящими",
+                "Римляне использовали мозг мышей как зубную пасту",
+                "В средневековье животных судили в судах",
+                "Александр Македонский пах фиалками",
+                "Кетчуп продавали как лекарство в 1830-х",
+                "Древние египтяне мумифицировали крокодилов",
+                "Самурай мог проверить меч на случайном прохожем",
+                "Римляне расплавляли золотые монеты на соусы"
+            ],
+            food: [
+                "Арахис - это бобы, а не орехи",
+                "Морковь изначально была фиолетовой",
+                "Мёд не портится тысячи лет",
+                "Бананы радиоактивны (безопасно)",
+                "Кукуруза существует только благодаря людям",
+                "Острый перец обманывает болевые рецепторы",
+                "Помидор - это ягода, а клубника - нет",
+                "Картошка фри придумали в Бельгии",
+                "Кофе - это вишня",
+                "Васаби в суши - это обычно хрен с красителем",
+                "Киви раньше называли китайским крыжовником",
+                "Огурцы на 96% состоят из воды",
+                "Авокадо названо в честь слова 'яичко'",
+                "Свинец добавляли в еду как подсластитель",
+                "Шоколад был валютой у майя"
+            ],
+            body: [
+                "Мозг использует 20% всей энергии тела",
+                "Желудочная кислота может растворить бритву",
+                "За жизнь сердце бьётся 3 миллиарда раз",
+                "Ногти растут быстрее летом",
+                "Печень может регенерировать полностью",
+                "Чихание летит со скоростью 160 км/ч",
+                "В теле достаточно железа для гвоздя",
+                "Мы сжигаем 50 калорий в час во сне",
+                "Кости крепче бетона в 4 раза",
+                "За день моргаем 20,000 раз",
+                "В теле 100 триллионов клеток",
+                "Отпечатки языка уникальны, как отпечатки пальцев",
+                "Мозг не чувствует боли",
+                "Уши и нос растут всю жизнь",
+                "Человек светится в темноте (очень слабо)"
+            ],
+            weird: [
+                "В Австралии проигранная война эму",
+                "В Японии есть кафе с совами",
+                "Единорог - национальное животное Шотландии",
+                "Клейкую ленту использовали для удаления бородавок",
+                "Существует музей плохого искусства",
+                "В 1932 году в Австралии объявили войну страусам эму",
+                "Коза однажды была мэром города в США",
+                "Существует спорт - метание тунца",
+                "В Исландии верят в эльфов официально",
+                "Однажды Фанту придумали из-за санкций",
+                "Пузырчатую плёнку изобрели как обои",
+                "Play-Doh изначально был для чистки обоев",
+                "Существует чемпионат по переносу жён",
+                "Первые будильники звонили только в 4 утра",
+                "Можно вести машину вслепую с помощью эхолокации"
+            ]
+        };
+        
+        const factEmojis = {
+            games: '🎮',
+            tech: '💻',
+            space: '🚀',
+            animals: '🐾',
+            history: '📜',
+            food: '🍕',
+            body: '🧬',
+            weird: '🤯'
+        };
+        
+        // ============= ИНИЦИАЛИЗАЦИЯ =============
+        function init() {
+            // Всегда загружаем свежие данные
+            users = loadData('gv_users', []);
+            games = loadData('gv_games', []);
+            
+            const savedUser = loadData('gv_currentUser', null);
+            if (savedUser && savedUser.id) {
+                const user = users.find(u => u.id === savedUser.id);
+                if (user && !user.banned) {
+                    currentUser = user;
+                    updateHeader();
+                    console.log('Авто-вход:', user.username);
+                } else {
+                    localStorage.removeItem('gv_currentUser');
+                }
+            }
+            renderAll();
+        }
+        
+        // ============= РЕНДЕРЫ =============
+        function renderAll() {
+            renderHomeGames();
+            renderHomeTops();
+            renderAllGames();
+            renderTopCharts();
+            renderCategoryFilters();
+            if (currentUser) {
+                renderProfile();
+                renderAdminPanel();
+            }
+        }
+        
+        function renderHomeGames() {
+            const container = document.getElementById('homeGames');
+            const recentGames = [...games].sort((a,b) => b.createdAt - a.createdAt).slice(0, 8);
+            
+            if (recentGames.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <div class="icon">🎮</div>
+                        <h3>Пока нет игр</h3>
+                        <p>Станьте первым разработчиком на GameVolt!</p>
+                        ${currentUser && currentUser.verified ? 
+                            '<button class="btn btn-primary" onclick="openModal(\'uploadModal\')">Загрузить игру</button>' : 
+                            '<p style="color: var(--accent);">Войдите и получите верификацию для загрузки</p>'
+                        }
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = recentGames.map(g => renderGameCard(g)).join('');
+        }
+        
+        function renderHomeTops() {
+            const container = document.getElementById('homeTops');
+            
+            const topDownloads = [...games].sort((a,b) => b.downloads - a.downloads).slice(0, 3);
+            const topLikes = [...games].sort((a,b) => b.likes - a.likes).slice(0, 3);
+            
+            container.innerHTML = `
+                <div class="top-card">
+                    <h3>🔥 Топ скачиваний</h3>
+                    ${topDownloads.length ? topDownloads.map((g, i) => renderTopItem(g, i)).join('') : '<p style="color: var(--text-dim);">Пока нет данных</p>'}
+                </div>
+                <div class="top-card">
+                    <h3>❤️ Топ по лайкам</h3>
+                    ${topLikes.length ? topLikes.map((g, i) => renderTopItem(g, i)).join('') : '<p style="color: var(--text-dim);">Пока нет данных</p>'}
+                </div>
+                <div class="top-card">
+                    <h3>📊 Статистика</h3>
+                    <div class="top-item">
+                        <span class="top-rank">🎮</span>
+                        <div class="top-info">
+                            <h4>${games.length}</h4>
+                            <p>Всего игр</p>
+                        </div>
+                    </div>
+                    <div class="top-item">
+                        <span class="top-rank">👥</span>
+                        <div class="top-info">
+                            <h4>${users.length}</h4>
+                            <p>Пользователей</p>
+                        </div>
+                    </div>
+                    <div class="top-item">
+                        <span class="top-rank">⬇️</span>
+                        <div class="top-info">
+                            <h4>${games.reduce((a,g) => a + g.downloads, 0)}</h4>
+                            <p>Всего скачиваний</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function renderTopItem(game, index) {
+            const rankClass = index === 0 ? 'gold' : index === 1 ? 'silver' : 'bronze';
+            const rankIcon = index === 0 ? '🥇' : index === 1 ? '🥈' : '🥉';
+            return `
+                <div class="top-item" onclick="showGameDetail('${game.id}')">
+                    <span class="top-rank ${rankClass}">${rankIcon}</span>
+                    <img src="${game.cover || 'https://via.placeholder.com/50x50/1a1a1a/ccff00?text=G'}" alt="">
+                    <div class="top-info">
+                        <h4>${escapeHtml(game.title)}</h4>
+                        <p>⬇️ ${game.downloads} | ❤️ ${game.likes}</p>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function renderAllGames() {
+            const container = document.getElementById('allGames');
+            const filtered = filterGamesByCategory(games);
+            
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <div class="icon">🔍</div>
+                        <h3>Игры не найдены</h3>
+                        <p>Попробуйте другую категорию или загрузите свою игру!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = filtered.map(g => renderGameCard(g)).join('');
+        }
+        
+        function renderTopCharts() {
+            const container = document.getElementById('topCharts');
+            
+            const topDownloads = [...games].sort((a,b) => b.downloads - a.downloads).slice(0, 5);
+            const topLikes = [...games].sort((a,b) => b.likes - a.likes).slice(0, 5);
+            const newest = [...games].sort((a,b) => b.createdAt - a.createdAt).slice(0, 5);
+            
+            // Топ разработчиков
+            const devStats = {};
+            games.forEach(g => {
+                if (!devStats[g.authorId]) {
+                    devStats[g.authorId] = { name: g.author, downloads: 0, games: 0 };
+                }
+                devStats[g.authorId].downloads += g.downloads;
+                devStats[g.authorId].games++;
+            });
+            const topDevs = Object.entries(devStats).sort((a,b) => b[1].downloads - a[1].downloads).slice(0, 5);
+            
+            container.innerHTML = `
+                <div class="top-card">
+                    <h3>🔥 По скачиваниям</h3>
+                    ${topDownloads.length ? topDownloads.map((g,i) => renderTopItem(g,i)).join('') : '<p style="color:var(--text-dim)">Нет данных</p>'}
+                </div>
+                <div class="top-card">
+                    <h3>❤️ По лайкам</h3>
+                    ${topLikes.length ? topLikes.map((g,i) => renderTopItem(g,i)).join('') : '<p style="color:var(--text-dim)">Нет данных</p>'}
+                </div>
+                <div class="top-card">
+                    <h3>🆕 Новинки</h3>
+                    ${newest.length ? newest.map((g,i) => renderTopItem(g,i)).join('') : '<p style="color:var(--text-dim)">Нет данных</p>'}
+                </div>
+                <div class="top-card">
+                    <h3>👑 Топ разработчиков</h3>
+                    ${topDevs.length ? topDevs.map(([id, dev], i) => `
+                        <div class="top-item">
+                            <span class="top-rank ${i===0?'gold':i===1?'silver':i===2?'bronze':''}">${i+1}</span>
+                            <div class="top-info">
+                                <h4>${escapeHtml(dev.name)}</h4>
+                                <p>🎮 ${dev.games} игр | ⬇️ ${dev.downloads} скачиваний</p>
+                            </div>
+                        </div>
+                    `).join('') : '<p style="color:var(--text-dim)">Нет данных</p>'}
+                </div>
+            `;
+        }
+        
+        let currentCategory = 'all';
+        
+        function renderCategoryFilters() {
+            const categories = [
+                ['all', '🎮 Все'],
+                ['action', '🎯 Экшен'],
+                ['adventure', '🗺️ Приключения'],
+                ['puzzle', '🧩 Головоломки'],
+                ['rpg', '⚔️ RPG'],
+                ['horror', '👻 Хоррор'],
+                ['strategy', '♟️ Стратегия'],
+                ['simulation', '🏗️ Симулятор'],
+                ['other', '📦 Другое']
+            ];
+            
+            document.getElementById('categoryFilters').innerHTML = categories.map(([key, label]) => 
+                `<button class="filter-btn ${currentCategory === key ? 'active' : ''}" onclick="setCategory('${key}')">${label}</button>`
+            ).join('');
+        }
+        
+        function setCategory(cat) {
+            currentCategory = cat;
+            renderCategoryFilters();
+            renderAllGames();
+        }
+        
+        function filterGamesByCategory(gamesList) {
+            if (currentCategory === 'all') return gamesList;
+            return gamesList.filter(g => g.category === currentCategory);
+        }
+        
+        function renderGameCard(game) {
+            const author = users.find(u => u.id === game.authorId);
+            return `
+                <div class="game-card">
+                    <img class="game-cover" src="${game.cover || 'https://via.placeholder.com/300x160/1a1a1a/ccff00?text=' + encodeURIComponent(game.title)}" alt="" onclick="showGameDetail('${game.id}')">
+                    <div class="game-info">
+                        <div class="game-title" onclick="showGameDetail('${game.id}')" style="cursor:pointer;">${escapeHtml(game.title)}</div>
+                        <div class="game-author" onclick="event.stopPropagation(); showUserProfile('${game.authorId}')" style="cursor:pointer; transition: color 0.3s;" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color=''">
+                            ${escapeHtml(game.author)}
+                            ${author && author.verified ? '<span class="rainbow-check"></span>' : ''}
+                        </div>
+                        <div class="game-stats">
+                            <span>⬇️ ${game.downloads}</span>
+                            <span>❤️ ${game.likes}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function renderProfile() {
+            if (!currentUser) return;
+            
+            const myGames = games.filter(g => g.authorId === currentUser.id);
+            const totalDownloads = myGames.reduce((a,g) => a + g.downloads, 0);
+            
+            // Социальные сети
+            const socials = currentUser.socials || {};
+            
+            document.getElementById('profileHeader').innerHTML = `
+                <div class="profile-avatar-wrapper">
+                    <img class="profile-avatar" src="${currentUser.avatar || 'https://via.placeholder.com/120x120/1a1a1a/ccff00?text=' + currentUser.username.charAt(0)}" alt="">
+                    <label class="avatar-upload">
+                        📷
+                        <input type="file" accept="image/*" onchange="changeAvatar(event)">
+                    </label>
+                </div>
+                <div class="profile-info">
+                    <h1>
+                        ${escapeHtml(currentUser.username)}
+                        ${currentUser.verified ? '<span class="rainbow-check"></span>' : ''}
+                        ${currentUser.admin ? '<span class="badge admin">👑 Админ</span>' : ''}
+                        <button class="edit-bio-btn" onclick="openEditProfile()">✏️ Редактировать</button>
+                    </h1>
+                    <p style="color: var(--text-dim);">${escapeHtml(currentUser.bio || 'Нет описания')}</p>
+                    
+                    <div class="social-links">
+                        ${socials.vk ? `<a href="${socials.vk}" target="_blank" class="social-btn vk active" title="ВКонтакте">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M15.684 0H8.316C1.592 0 0 1.592 0 8.316v7.368C0 22.408 1.592 24 8.316 24h7.368C22.408 24 24 22.408 24 15.684V8.316C24 1.592 22.408 0 15.684 0zm3.692 17.123h-1.744c-.66 0-.864-.525-2.05-1.727-1.033-1-1.49-1.135-1.744-1.135-.356 0-.458.102-.458.593v1.575c0 .424-.135.678-1.253.678-1.846 0-3.896-1.12-5.339-3.202-2.17-3.04-2.763-5.32-2.763-5.782 0-.254.102-.491.593-.491h1.744c.44 0 .61.203.78.678.847 2.49 2.27 4.675 2.865 4.675.22 0 .322-.102.322-.66V9.318c-.068-1.186-.695-1.287-.695-1.71 0-.203.17-.407.44-.407h2.746c.372 0 .508.203.508.643v3.473c0 .372.17.508.271.508.22 0 .407-.136.813-.542 1.253-1.406 2.153-3.574 2.153-3.574.119-.254.322-.491.762-.491h1.744c.525 0 .644.27.525.643-.22 1.017-2.357 4.031-2.357 4.031-.186.305-.254.44 0 .78.186.254.796.779 1.203 1.253.745.847 1.32 1.558 1.473 2.05.17.49-.085.744-.576.744z"/></svg>
+                        </a>` : ''}
+                        ${socials.youtube ? `<a href="${socials.youtube}" target="_blank" class="social-btn youtube active" title="YouTube">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                        </a>` : ''}
+                        ${socials.tiktok ? `<a href="${socials.tiktok}" target="_blank" class="social-btn tiktok active" title="TikTok">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
+                        </a>` : ''}
+                        ${socials.instagram ? `<a href="${socials.instagram}" target="_blank" class="social-btn instagram active" title="Instagram">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                        </a>` : ''}
+                        ${(!socials.vk || !socials.youtube || !socials.tiktok || !socials.instagram) ? 
+                            `<button class="social-btn add" onclick="openEditProfile()" title="Добавить соцсети">+</button>` : ''}
+                    </div>
+                    
+                    <div class="profile-stats">
+                        <div class="profile-stat">
+                            <div class="num">${myGames.length}</div>
+                            <div class="label">Игр</div>
+                        </div>
+                        <div class="profile-stat">
+                            <div class="num">${totalDownloads}</div>
+                            <div class="label">Скачиваний</div>
+                        </div>
+                        <div class="profile-stat">
+                            <div class="num">${myGames.reduce((a,g) => a + g.likes, 0)}</div>
+                            <div class="label">Лайков</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            const myGamesContainer = document.getElementById('myGames');
+            if (myGames.length === 0) {
+                myGamesContainer.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <div class="icon">🎮</div>
+                        <h3>У вас пока нет игр</h3>
+                        ${currentUser.verified ? 
+                            '<button class="btn btn-primary" onclick="openModal(\'uploadModal\')">Загрузить первую игру</button>' : 
+                            '<p style="color: var(--accent);">Получите верификацию для загрузки игр (промокод: ffyui)</p>'
+                        }
+                    </div>
+                `;
+            } else {
+                myGamesContainer.innerHTML = myGames.map(g => renderGameCard(g)).join('');
+            }
+        }
+        
+        function renderAdminPanel() {
+            if (!currentUser || !currentUser.admin) {
+                document.getElementById('adminPanel').innerHTML = '';
+                return;
+            }
+            
+            document.getElementById('adminPanel').innerHTML = `
+                <div class="admin-panel">
+                    <div class="admin-header">
+                        <span style="font-size: 40px;">👑</span>
+                        <h2>МЕГА Админ-Панель</h2>
+                    </div>
+                    
+                    <div class="admin-tabs">
+                        <button class="admin-tab active" onclick="switchAdminTab('fun')">🎉 Веселье</button>
+                        <button class="admin-tab" onclick="switchAdminTab('chaos')">🌪️ Хаос</button>
+                        <button class="admin-tab" onclick="switchAdminTab('cartoon')">🎬 Мультики</button>
+                        <button class="admin-tab" onclick="switchAdminTab('facts')">🧠 Факты</button>
+                        <button class="admin-tab" onclick="switchAdminTab('users')">👥 Юзеры</button>
+                        <button class="admin-tab" onclick="switchAdminTab('games')">🎮 Игры</button>
+                    </div>
+                    
+                    <div class="admin-content">
+                        <!-- ВЕСЕЛЬЕ -->
+                        <div id="adminFun" class="active">
+                            <div class="effects-grid">
+                                <button class="effect-btn" onclick="effect_fireworks()">
+                                    <span class="icon">🎆</span>
+                                    <span class="name">Фейерверк</span>
+                                </button>
+                                <button class="effect-btn" onclick="effect_laser()">
+                                    <span class="icon">🔦</span>
+                                    <span class="name">Лазерное шоу</span>
+                                </button>
+                                <button class="effect-btn" onclick="effect_spotlight()">
+                                    <span class="icon">🔆</span>
+                                    <span class="name">Прожектор</span>
+                                </button>
+                                <button class="effect-btn" onclick="effect_rainbow()">
+                                    <span class="icon">🌈</span>
+                                    <span class="name">Радуга</span>
+                                </button>
+                                <button class="effect-btn" onclick="effect_stars()">
+                                    <span class="icon">✨</span>
+                                    <span class="name">Звездопад</span>
+                                </button>
+                                <button class="effect-btn" onclick="effect_portal()">
+                                    <span class="icon">🌀</span>
+                                    <span class="name">Портал</span>
+                                </button>
+                                <button class="effect-btn" onclick="effect_neon()">
+                                    <span class="icon">💡</span>
+                                    <span class="name">Неоновые линии</span>
+                                </button>
+                                <button class="effect-btn" onclick="effect_bubbles()">
+                                    <span class="icon">🫧</span>
+                                    <span class="name">Пузыри</span>
+                                </button>
+                                <button class="effect-btn" onclick="effect_aurora()">
+                                    <span class="icon">🌌</span>
+                                    <span class="name">Северное сияние</span>
+                                </button>
+                                <button class="effect-btn" onclick="effect_matrix()">
+                                    <span class="icon">💚</span>
+                                    <span class="name">Matrix</span>
+                                </button>
+                                <button class="effect-btn" onclick="effect_hearts()">
+                                    <span class="icon">💖</span>
+                                    <span class="name">Сердечки</span>
+                                </button>
+                                <button class="effect-btn" onclick="effect_coins()">
+                                    <span class="icon">🪙</span>
+                                    <span class="name">Золотой дождь</span>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- ХАОС -->
+                        <div id="adminChaos">
+                            <div class="effects-grid">
+                                <button class="effect-btn" onclick="toggleEffect('glitch-effect')">
+                                    <span class="icon">📺</span>
+                                    <span class="name">Глитч</span>
+                                </button>
+                                <button class="effect-btn" onclick="toggleEffect('shake-effect')">
+                                    <span class="icon">📳</span>
+                                    <span class="name">Тряска</span>
+                                </button>
+                                <button class="effect-btn" onclick="toggleEffect('flip-effect')">
+                                    <span class="icon">🙃</span>
+                                    <span class="name">Перевернуть</span>
+                                </button>
+                                <button class="effect-btn" onclick="toggleEffect('spin-effect')">
+                                    <span class="icon">🌀</span>
+                                    <span class="name">Вращение</span>
+                                </button>
+                                <button class="effect-btn" onclick="toggleEffect('blur-effect')">
+                                    <span class="icon">👓</span>
+                                    <span class="name">Размытие</span>
+                                </button>
+                                <button class="effect-btn" onclick="toggleEffect('invert-effect')">
+                                    <span class="icon">🔄</span>
+                                    <span class="name">Инверсия</span>
+                                </button>
+                                <button class="effect-btn" onclick="toggleEffect('grayscale-effect')">
+                                    <span class="icon">⬛</span>
+                                    <span class="name">Ч/Б</span>
+                                </button>
+                                <button class="effect-btn" onclick="toggleEffect('wave-effect')">
+                                    <span class="icon">🌊</span>
+                                    <span class="name">Волна</span>
+                                </button>
+                                <button class="effect-btn" onclick="toggleEffect('disco-effect')">
+                                    <span class="icon">🪩</span>
+                                    <span class="name">Диско</span>
+                                </button>
+                                <button class="effect-btn" onclick="toggleEffect('zoom-effect')">
+                                    <span class="icon">🔍</span>
+                                    <span class="name">Zoom</span>
+                                </button>
+                                <button class="effect-btn" onclick="toggleEffect('drunk-effect')">
+                                    <span class="icon">🍺</span>
+                                    <span class="name">Пьяный</span>
+                                </button>
+                                <button class="effect-btn" onclick="clearAllEffects()">
+                                    <span class="icon">🚫</span>
+                                    <span class="name">Убрать всё</span>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- МУЛЬТИКИ -->
+                        <div id="adminCartoon">
+                            <p style="margin-bottom: 20px; color: var(--text-dim);">Смотрите познавательные мультфильмы о GameVolt!</p>
+                            <div class="effects-grid">
+                                <button class="effect-btn" onclick="openModal('cinemaModal')">
+                                    <span class="icon">🎬</span>
+                                    <span class="name">Открыть кинотеатр</span>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- ФАКТЫ -->
+                        <div id="adminFacts">
+                            <div class="fact-display" id="factDisplay">
+                                <div class="category">🧠</div>
+                                <div class="fact-text">Нажмите кнопку, чтобы увидеть факт!</div>
+                            </div>
+                            <div class="fact-buttons">
+                                <button class="fact-btn" onclick="showFact('games')">🎮 Игры</button>
+                                <button class="fact-btn" onclick="showFact('tech')">💻 Технологии</button>
+                                <button class="fact-btn" onclick="showFact('space')">🚀 Космос</button>
+                                <button class="fact-btn" onclick="showFact('animals')">🐾 Животные</button>
+                                <button class="fact-btn" onclick="showFact('history')">📜 История</button>
+                                <button class="fact-btn" onclick="showFact('food')">🍕 Еда</button>
+                                <button class="fact-btn" onclick="showFact('body')">🧬 Тело</button>
+                                <button class="fact-btn" onclick="showFact('weird')">🤯 Странные</button>
+                                <button class="fact-btn" onclick="showRandomFact()">🎲 Любой</button>
+                                <button class="fact-btn" onclick="factMarathon()">🏃 Марафон 10!</button>
+                            </div>
+                        </div>
+                        
+                        <!-- ЮЗЕРЫ -->
+                        <div id="adminUsers">
+                            <div class="admin-list">
+                                ${users.map(u => `
+                                    <div class="admin-list-item">
+                                        <div class="info">
+                                            <img src="${u.avatar || 'https://via.placeholder.com/45/1a1a1a/ccff00?text=' + u.username.charAt(0)}">
+                                            <div>
+                                                <strong>${escapeHtml(u.username)}</strong>
+                                                ${u.verified ? '<span class="rainbow-check" style="width:14px;height:14px;"></span>' : ''}
+                                                ${u.admin ? ' 👑' : ''}
+                                                ${u.banned ? ' 🚫' : ''}
+                                                <br><small style="color:var(--text-dim)">${escapeHtml(u.email)}</small>
+                                            </div>
+                                        </div>
+                                        <div class="actions">
+                                            <button class="btn-verify" onclick="toggleVerify('${u.id}')">${u.verified ? '❌' : '✓'}</button>
+                                            <button class="btn-admin" onclick="toggleAdmin('${u.id}')">${u.admin ? '👤' : '👑'}</button>
+                                            <button class="btn-ban" onclick="toggleBan('${u.id}')">${u.banned ? '🔓' : '🔒'}</button>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        
+                        <!-- ИГРЫ -->
+                        <div id="adminGames">
+                            <div class="admin-list">
+                                ${games.length ? games.map(g => `
+                                    <div class="admin-list-item">
+                                        <div class="info">
+                                            <img src="${g.cover || 'https://via.placeholder.com/45/1a1a1a/ccff00?text=G'}" style="border-radius: 8px;">
+                                            <div>
+                                                <strong>${escapeHtml(g.title)}</strong>
+                                                <br><small style="color:var(--text-dim)">by ${escapeHtml(g.author)} | ⬇️${g.downloads}</small>
+                                            </div>
+                                        </div>
+                                        <div class="actions">
+                                            <button class="btn-delete" onclick="adminDeleteGame('${g.id}')">🗑️ Удалить</button>
+                                        </div>
+                                    </div>
+                                `).join('') : '<p style="color:var(--text-dim);padding:20px;">Нет загруженных игр</p>'}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function switchAdminTab(tab) {
+            document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.admin-content > div').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById('admin' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
+        }
+        
+        // ============= ЭФФЕКТЫ =============
+        const container = document.getElementById('effectsContainer');
+        
+        function effect_fireworks() {
+            AudioSystem.playMagic();
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => createFirework(), i * 300);
+            }
+        }
+        
+        function createFirework() {
+            const x = Math.random() * window.innerWidth;
+            const y = Math.random() * window.innerHeight * 0.5;
+            const colors = ['#ff0', '#f0f', '#0ff', '#f00', '#0f0', '#00f'];
+            
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                const angle = (i / 30) * Math.PI * 2;
+                const velocity = 100 + Math.random() * 100;
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                
+                particle.style.cssText = `
+                    position: fixed;
+                    left: ${x}px;
+                    top: ${y}px;
+                    width: 8px;
+                    height: 8px;
+                    background: ${color};
+                    border-radius: 50%;
+                    pointer-events: none;
+                    box-shadow: 0 0 10px ${color};
+                    z-index: 10000;
+                `;
+                container.appendChild(particle);
+                
+                const tx = Math.cos(angle) * velocity;
+                const ty = Math.sin(angle) * velocity;
+                
+                particle.animate([
+                    { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+                    { transform: `translate(${tx}px, ${ty}px) scale(0)`, opacity: 0 }
+                ], { duration: 1000, easing: 'ease-out' });
+                
+                setTimeout(() => particle.remove(), 1000);
+            }
+        }
+        
+        function effect_laser() {
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    const laser = document.createElement('div');
+                    const startX = Math.random() * window.innerWidth;
+                    const startY = Math.random() * window.innerHeight;
+                    const angle = Math.random() * 360;
+                    const colors = ['#ff0000', '#00ff00', '#0000ff', '#ff00ff', '#00ffff'];
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    
+                    laser.style.cssText = `
+                        position: fixed;
+                        left: ${startX}px;
+                        top: ${startY}px;
+                        width: 300px;
+                        height: 3px;
+                        background: linear-gradient(90deg, ${color}, transparent);
+                        transform-origin: left center;
+                        transform: rotate(${angle}deg);
+                        pointer-events: none;
+                        z-index: 10000;
+                        box-shadow: 0 0 20px ${color};
+                    `;
+                    container.appendChild(laser);
+                    
+                    laser.animate([
+                        { opacity: 0, width: '0px' },
+                        { opacity: 1, width: '300px' },
+                        { opacity: 0, width: '300px' }
+                    ], { duration: 500 });
+                    
+                    setTimeout(() => laser.remove(), 500);
+                }, i * 100);
+            }
+        }
+        
+        function effect_spotlight() {
+            const spotlight = document.createElement('div');
+            spotlight.style.cssText = `
+                position: fixed;
+                inset: 0;
+                background: radial-gradient(circle 150px at 50% 50%, transparent, rgba(0,0,0,0.9));
+                pointer-events: none;
+                z-index: 10000;
+                transition: background 0.1s;
+            `;
+            container.appendChild(spotlight);
+            
+            function moveSpot(e) {
+                spotlight.style.background = `radial-gradient(circle 150px at ${e.clientX}px ${e.clientY}px, transparent, rgba(0,0,0,0.9))`;
+            }
+            
+            document.addEventListener('mousemove', moveSpot);
+            
+            setTimeout(() => {
+                document.removeEventListener('mousemove', moveSpot);
+                spotlight.remove();
+            }, 5000);
+        }
+        
+        function effect_rainbow() {
+            const rainbow = document.createElement('div');
+            rainbow.style.cssText = `
+                position: fixed;
+                bottom: 0;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 800px;
+                height: 400px;
+                background: conic-gradient(from 180deg at 50% 100%, 
+                    red, orange, yellow, green, blue, indigo, violet, red);
+                border-radius: 400px 400px 0 0;
+                opacity: 0;
+                pointer-events: none;
+                z-index: 10000;
+                mask: radial-gradient(ellipse 350px 350px at 50% 100%, transparent 70%, black 71%);
+                -webkit-mask: radial-gradient(ellipse 350px 350px at 50% 100%, transparent 70%, black 71%);
+            `;
+            container.appendChild(rainbow);
+            
+            rainbow.animate([
+                { opacity: 0, transform: 'translateX(-50%) scale(0.5)' },
+                { opacity: 0.8, transform: 'translateX(-50%) scale(1)' },
+                { opacity: 0.8, transform: 'translateX(-50%) scale(1)' },
+                { opacity: 0, transform: 'translateX(-50%) scale(1.2)' }
+            ], { duration: 4000 });
+            
+            setTimeout(() => rainbow.remove(), 4000);
+        }
+        
+        function effect_stars() {
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const star = document.createElement('div');
+                    const size = 20 + Math.random() * 25;
+                    const colors = ['#ffd700', '#ffec8b', '#fff8dc', '#fffacd'];
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    star.innerHTML = `
+                        <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                    `;
+                    star.style.cssText = `
+                        position: fixed;
+                        left: ${Math.random() * window.innerWidth}px;
+                        top: -50px;
+                        pointer-events: none;
+                        z-index: 10000;
+                        filter: drop-shadow(0 0 10px ${color});
+                    `;
+                    container.appendChild(star);
+                    
+                    const duration = 2000 + Math.random() * 2000;
+                    star.animate([
+                        { top: '-50px', opacity: 1, transform: 'rotate(0deg) scale(1)' },
+                        { top: window.innerHeight + 50 + 'px', opacity: 0.3, transform: 'rotate(360deg) scale(0.5)' }
+                    ], { duration });
+                    
+                    setTimeout(() => star.remove(), duration);
+                }, i * 50);
+            }
+        }
+        
+        function effect_portal() {
+            const portal = document.createElement('div');
+            portal.style.cssText = `
+                position: fixed;
+                left: 50%;
+                top: 50%;
+                transform: translate(-50%, -50%);
+                width: 0;
+                height: 0;
+                border-radius: 50%;
+                background: conic-gradient(from 0deg, #8800ff, #00ffff, #ff00ff, #8800ff);
+                pointer-events: none;
+                z-index: 10000;
+                box-shadow: 0 0 100px #8800ff, inset 0 0 100px rgba(0,0,0,0.5);
+            `;
+            container.appendChild(portal);
+            
+            portal.animate([
+                { width: '0px', height: '0px', opacity: 0 },
+                { width: '400px', height: '400px', opacity: 1, transform: 'translate(-50%, -50%) rotate(720deg)' },
+                { width: '0px', height: '0px', opacity: 0, transform: 'translate(-50%, -50%) rotate(1440deg)' }
+            ], { duration: 3000 });
+            
+            setTimeout(() => portal.remove(), 3000);
+        }
+        
+        function effect_neon() {
+            const colors = ['#ff00ff', '#00ffff', '#ffff00', '#ff0000', '#00ff00'];
+            
+            for (let i = 0; i < 10; i++) {
+                setTimeout(() => {
+                    const line = document.createElement('div');
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    const isHorizontal = Math.random() > 0.5;
+                    
+                    if (isHorizontal) {
+                        line.style.cssText = `
+                            position: fixed;
+                            left: -100%;
+                            top: ${Math.random() * window.innerHeight}px;
+                            width: 100%;
+                            height: 3px;
+                            background: linear-gradient(90deg, transparent, ${color}, transparent);
+                            pointer-events: none;
+                            z-index: 10000;
+                            box-shadow: 0 0 20px ${color};
+                        `;
+                        line.animate([
+                            { left: '-100%' },
+                            { left: '100%' }
+                        ], { duration: 1000 });
+                    } else {
+                        line.style.cssText = `
+                            position: fixed;
+                            left: ${Math.random() * window.innerWidth}px;
+                            top: -100%;
+                            width: 3px;
+                            height: 100%;
+                            background: linear-gradient(180deg, transparent, ${color}, transparent);
+                            pointer-events: none;
+                            z-index: 10000;
+                            box-shadow: 0 0 20px ${color};
+                        `;
+                        line.animate([
+                            { top: '-100%' },
+                            { top: '100%' }
+                        ], { duration: 1000 });
+                    }
+                    
+                    container.appendChild(line);
+                    setTimeout(() => line.remove(), 1000);
+                }, i * 150);
+            }
+        }
+        
+        function effect_bubbles() {
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const bubble = document.createElement('div');
+                    const size = 20 + Math.random() * 60;
+                    
+                    bubble.style.cssText = `
+                        position: fixed;
+                        left: ${Math.random() * window.innerWidth}px;
+                        bottom: -100px;
+                        width: ${size}px;
+                        height: ${size}px;
+                        border-radius: 50%;
+                        background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8), rgba(100,200,255,0.3));
+                        border: 2px solid rgba(255,255,255,0.5);
+                        pointer-events: none;
+                        z-index: 10000;
+                    `;
+                    container.appendChild(bubble);
+                    
+                    const duration = 3000 + Math.random() * 3000;
+                    const sway = (Math.random() - 0.5) * 200;
+                    
+                    bubble.animate([
+                        { bottom: '-100px', transform: 'translateX(0) scale(1)' },
+                        { bottom: '50%', transform: `translateX(${sway}px) scale(1.1)` },
+                        { bottom: '110%', transform: 'translateX(0) scale(0)', opacity: 0 }
+                    ], { duration });
+                    
+                    setTimeout(() => bubble.remove(), duration);
+                }, i * 100);
+            }
+        }
+        
+        function effect_aurora() {
+            const aurora = document.createElement('div');
+            aurora.style.cssText = `
+                position: fixed;
+                inset: 0;
+                background: linear-gradient(180deg, 
+                    rgba(0,255,100,0) 0%,
+                    rgba(0,255,100,0.1) 20%,
+                    rgba(0,200,255,0.2) 40%,
+                    rgba(100,0,255,0.15) 60%,
+                    rgba(0,255,100,0.1) 80%,
+                    transparent 100%
+                );
+                pointer-events: none;
+                z-index: 10000;
+                opacity: 0;
+            `;
+            container.appendChild(aurora);
+            
+            aurora.animate([
+                { opacity: 0 },
+                { opacity: 1, backgroundPosition: '0% 0%' },
+                { opacity: 1, backgroundPosition: '100% 100%' },
+                { opacity: 0 }
+            ], { duration: 5000 });
+            
+            setTimeout(() => aurora.remove(), 5000);
+        }
+        
+        function effect_matrix() {
+            const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789';
+            
+            for (let i = 0; i < 30; i++) {
+                const column = document.createElement('div');
+                column.style.cssText = `
+                    position: fixed;
+                    left: ${i * (window.innerWidth / 30)}px;
+                    top: -500px;
+                    color: #00ff00;
+                    font-family: monospace;
+                    font-size: 20px;
+                    text-shadow: 0 0 10px #00ff00;
+                    pointer-events: none;
+                    z-index: 10000;
+                    writing-mode: vertical-rl;
+                `;
+                
+                let text = '';
+                for (let j = 0; j < 25; j++) {
+                    text += chars[Math.floor(Math.random() * chars.length)];
+                }
+                column.textContent = text;
+                container.appendChild(column);
+                
+                const duration = 2000 + Math.random() * 3000;
+                column.animate([
+                    { top: '-500px', opacity: 1 },
+                    { top: '100vh', opacity: 0.5 }
+                ], { duration });
+                
+                setTimeout(() => column.remove(), duration);
+            }
+        }
+        
+        function effect_hearts() {
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    const size = 20 + Math.random() * 30;
+                    const colors = ['#ff3fac', '#ff6b8a', '#ff1744', '#e91e63', '#f50057'];
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    heart.innerHTML = `
+                        <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    `;
+                    heart.style.cssText = `
+                        position: fixed;
+                        left: ${Math.random() * window.innerWidth}px;
+                        bottom: -50px;
+                        pointer-events: none;
+                        z-index: 10000;
+                        filter: drop-shadow(0 0 10px ${color});
+                    `;
+                    container.appendChild(heart);
+                    
+                    const duration = 3000 + Math.random() * 2000;
+                    heart.animate([
+                        { bottom: '-50px', opacity: 1, transform: 'scale(1) rotate(0deg)' },
+                        { bottom: '110%', opacity: 0, transform: 'scale(1.5) rotate(20deg)' }
+                    ], { duration });
+                    
+                    setTimeout(() => heart.remove(), duration);
+                }, i * 100);
+            }
+        }
+        
+        function effect_coins() {
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const coin = document.createElement('div');
+                    const size = 25 + Math.random() * 20;
+                    coin.innerHTML = `
+                        <svg width="${size}" height="${size}" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10" fill="#ffd700" stroke="#b8860b" stroke-width="2"/>
+                            <text x="12" y="16" text-anchor="middle" font-size="10" font-weight="bold" fill="#b8860b">$</text>
+                        </svg>
+                    `;
+                    coin.style.cssText = `
+                        position: fixed;
+                        left: ${Math.random() * window.innerWidth}px;
+                        top: -50px;
+                        pointer-events: none;
+                        z-index: 10000;
+                        filter: drop-shadow(0 0 8px gold);
+                    `;
+                    container.appendChild(coin);
+                    
+                    const duration = 2000 + Math.random() * 2000;
+                    const sway = (Math.random() - 0.5) * 200;
+                    
+                    coin.animate([
+                        { top: '-50px', transform: 'rotateY(0deg)' },
+                        { top: '50%', transform: `translateX(${sway}px) rotateY(360deg)` },
+                        { top: '110%', transform: `translateX(${-sway}px) rotateY(720deg)` }
+                    ], { duration });
+                    
+                    setTimeout(() => coin.remove(), duration);
+                }, i * 50);
+            }
+        }
+        
+        function toggleEffect(effectClass) {
+            document.body.classList.toggle(effectClass);
+        }
+        
+        function clearAllEffects() {
+            document.body.className = '';
+            container.innerHTML = '';
+        }
+        
+        // ============= МУЛЬТФИЛЬМЫ =============
+        // ============= ЗВУКОВАЯ СИСТЕМА =============
+        const AudioSystem = {
+            ctx: null,
+            masterGain: null,
+            
+            init() {
+                if (this.ctx) return;
+                this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                this.masterGain = this.ctx.createGain();
+                this.masterGain.gain.value = 0.3;
+                this.masterGain.connect(this.ctx.destination);
+            },
+            
+            playSuccess() {
+                this.init();
+                [523.25, 659.25, 783.99].forEach((f, i) => setTimeout(() => this.playTone(f, 0.15), i * 100));
+            },
+            
+            playError() {
+                this.init();
+                this.playTone(200, 0.3, 'sawtooth');
+            },
+            
+            playClick() {
+                this.init();
+                this.playTone(800, 0.05);
+            },
+            
+            playDownload() {
+                this.init();
+                [440, 554.37, 659.25, 880].forEach((f, i) => setTimeout(() => this.playTone(f, 0.1, 'triangle'), i * 80));
+            },
+            
+            playMagic() {
+                this.init();
+                for (let i = 0; i < 5; i++) setTimeout(() => this.playTone(400 + i * 200, 0.1), i * 100);
+            },
+            
+            playFanfare() {
+                this.init();
+                [523.25, 523.25, 523.25, 659.25, 622.25, 659.25, 783.99].forEach((f, i) => 
+                    setTimeout(() => this.playTone(f, 0.15, 'triangle'), i * 150));
+            },
+            
+            playCartoonIntro() {
+                this.init();
+                [392, 440, 494, 523, 587, 659].forEach((f, i) => 
+                    setTimeout(() => this.playTone(f, 0.2, 'triangle'), i * 150));
+            },
+            
+            playSceneChange() {
+                this.init();
+                this.playTone(600 + Math.random() * 400, 0.1, 'triangle');
+            },
+            
+            playTone(frequency, duration, type = 'sine', volume = 0.3) {
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.value = frequency;
+                gain.gain.setValueAtTime(volume, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(this.masterGain);
+                osc.start();
+                osc.stop(this.ctx.currentTime + duration);
+            }
+        };
+        
+        // Синхронизация мультиков между пользователями
+        function broadcastCartoon(id) {
+            saveData('gv_broadcast', { type: 'cartoon', id, time: Date.now() });
+            showNotification('🎬 Мультик запущен для всех!', 'success');
+        }
+        
+        setInterval(() => {
+            const bc = loadData('gv_broadcast', null);
+            if (bc && bc.type === 'cartoon' && Date.now() - bc.time < 3000 && !currentCartoon) {
+                openModal('cinemaModal');
+                playCartoon(bc.id, false);
+            }
+        }, 2000);
+        
+        const cartoons = {
+            1: {
+                title: 'Добро пожаловать в GameVolt!',
+                scenes: [
+                    { type: 'logo', bg: 'linear-gradient(135deg, #1a0a2e, #2d1b4e)', title: 'GameVolt', subtitle: 'Твоя игровая вселенная' },
+                    { char: '🚀', pos: 'right', text: 'Здесь разработчики могут загружать свои игры бесплатно!', bg: '#0a1a2e' },
+                    { char: '👥', pos: 'left', text: 'А игроки — скачивать и играть!', bg: '#1a2e1a' },
+                    { char: '⭐', pos: 'center', text: 'Получи верификацию и загружай APK, ZIP, EXE файлы!', bg: '#2e1a1a' },
+                    { char: '🎉', pos: 'center', text: 'Присоединяйся к GameVolt сегодня!', bg: '#1a1a2e' }
+                ]
+            },
+            2: {
+                title: 'Как загрузить игру',
+                scenes: [
+                    { char: '🤔', pos: 'left', text: 'Хочешь загрузить свою игру на GameVolt?', bg: '#1a1a2e' },
+                    { char: '1️⃣', pos: 'right', text: 'Шаг 1: Зарегистрируйся на сайте', bg: '#0a2e2e' },
+                    { char: '2️⃣', pos: 'left', text: 'Шаг 2: Получи верификацию (промокод или от админа)', bg: '#2e2e0a' },
+                    { char: '3️⃣', pos: 'right', text: 'Шаг 3: Нажми "Загрузить игру" в хедере', bg: '#2e0a2e' },
+                    { char: '4️⃣', pos: 'left', text: 'Шаг 4: Заполни информацию и загрузи файлы!', bg: '#0a2e0a' },
+                    { char: '✅', pos: 'center', text: 'Готово! Твоя игра появится в каталоге!', bg: '#1a2e1a' }
+                ]
+            },
+            3: {
+                title: 'Путь к успеху',
+                scenes: [
+                    { char: '🌱', pos: 'left', text: 'Каждый великий разработчик начинал с нуля...', bg: '#1a2e1a' },
+                    { char: '💪', pos: 'right', text: 'Главное — не сдаваться!', bg: '#2e1a1a' },
+                    { char: '📚', pos: 'left', text: 'Учись каждый день чему-то новому', bg: '#1a1a2e' },
+                    { char: '🎮', pos: 'right', text: 'Делай игры, которые хочешь играть сам', bg: '#2e2e1a' },
+                    { char: '👂', pos: 'left', text: 'Слушай фидбек от игроков', bg: '#1a2e2e' },
+                    { char: '🏆', pos: 'center', text: 'И однажды ты станешь топ-разработчиком!', bg: '#2e1a2e' }
+                ]
+            },
+            4: {
+                title: 'Правила сообщества',
+                scenes: [
+                    { char: '📜', pos: 'center', text: 'Правила GameVolt', bg: '#1a1a2e' },
+                    { char: '🤝', pos: 'left', text: 'Будь добр к другим пользователям', bg: '#1a2e1a' },
+                    { char: '🚫', pos: 'right', text: 'Не загружай вирусы и вредоносное ПО', bg: '#2e1a1a' },
+                    { char: '©️', pos: 'left', text: 'Уважай авторские права', bg: '#2e2e1a' },
+                    { char: '🎨', pos: 'right', text: 'Загружай только свои игры', bg: '#1a2e2e' },
+                    { char: '💚', pos: 'center', text: 'Вместе мы сделаем GameVolt лучше!', bg: '#1a2e1a' }
+                ]
+            },
+            5: {
+                title: 'История геймдева',
+                scenes: [
+                    { char: '🕹️', pos: 'left', text: '1958 — Первая видеоигра Tennis for Two', bg: '#0a0a1a' },
+                    { char: '👾', pos: 'right', text: '1978 — Space Invaders покорил мир', bg: '#1a0a1a' },
+                    { char: '🍄', pos: 'left', text: '1985 — Super Mario Bros навсегда изменил индустрию', bg: '#1a1a0a' },
+                    { char: '💿', pos: 'right', text: '1994 — PlayStation открыла эру 3D', bg: '#0a1a1a' },
+                    { char: '🌐', pos: 'left', text: '2000-е — Онлайн игры объединили миллионы', bg: '#1a0a0a' },
+                    { char: '📱', pos: 'right', text: '2010-е — Мобильные игры в каждом кармане', bg: '#0a1a0a' },
+                    { char: '🚀', pos: 'center', text: '2024 — Ты можешь стать частью истории на GameVolt!', bg: '#1a1a2e' }
+                ]
+            }
+        };
+        
+        let currentScene = 0;
+        let currentCartoon = null;
+        
+        function playCartoon(id, broadcast = true) {
+            currentCartoon = cartoons[id];
+            currentScene = 0;
+            AudioSystem.playCartoonIntro();
+            showScene();
+            
+            if (broadcast && currentUser && currentUser.admin) {
+                broadcastCartoon(id);
+            }
+            
+            if (cartoonInterval) clearInterval(cartoonInterval);
+            cartoonInterval = setInterval(() => {
+                currentScene++;
+                if (currentScene >= currentCartoon.scenes.length) {
+                    currentScene = 0;
+                    AudioSystem.playFanfare();
+                }
+                AudioSystem.playSceneChange();
+                showScene();
+            }, 4000);
+        }
+        
+        function showScene() {
+            if (!currentCartoon) return;
+            
+            const scene = currentCartoon.scenes[currentScene];
+            const screen = document.getElementById('cinemaScreen');
+            
+            // Разные типы сцен
+            if (scene.type === 'logo') {
+                screen.style.background = scene.bg;
+                screen.innerHTML = `
+                    <div style="text-align: center; animation: zoomIn 0.5s ease;">
+                        <svg width="120" height="120" viewBox="0 0 32 32" style="margin-bottom: 20px; filter: drop-shadow(0 0 20px #ccff00);">
+                            <rect x="2" y="8" width="28" height="18" rx="4" fill="#ccff00"/>
+                            <circle cx="10" cy="17" r="4" fill="#1a1a1a"/>
+                            <rect x="18" y="13" width="3" height="8" rx="1" fill="#1a1a1a"/>
+                            <rect x="23" y="13" width="3" height="8" rx="1" fill="#1a1a1a"/>
+                        </svg>
+                        <h1 style="font-size: 60px; background: linear-gradient(45deg, #ccff00, #31d6ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">${scene.title}</h1>
+                        <p style="font-size: 24px; color: #888; margin-top: 10px;">${scene.subtitle}</p>
+                    </div>
+                    <div style="position: absolute; bottom: 10px; right: 15px; color: rgba(255,255,255,0.5); font-size: 14px;">
+                        ${currentScene + 1} / ${currentCartoon.scenes.length}
+                    </div>
+                `;
+                return;
+            }
+            
+            let charPos = '';
+            if (scene.pos === 'left') charPos = 'left: 15%; top: 50%; transform: translateY(-50%);';
+            else if (scene.pos === 'right') charPos = 'right: 15%; top: 50%; transform: translateY(-50%);';
+            else charPos = 'left: 50%; top: 50%; transform: translate(-50%, -50%);';
+            
+            screen.style.background = scene.bg;
+            screen.innerHTML = `
+                <div class="cartoon-character" style="${charPos} font-size: 100px; animation: bounceIn 0.5s ease;">${scene.char}</div>
+                <div class="speech-bubble" style="bottom: 20%; left: 50%; transform: translateX(-50%); text-align: center; animation: fadeInUp 0.5s ease;">
+                    ${scene.text}
+                </div>
+                <div style="position: absolute; bottom: 10px; right: 15px; color: rgba(255,255,255,0.5); font-size: 14px;">
+                    ${currentScene + 1} / ${currentCartoon.scenes.length}
+                </div>
+            `;
+        }
+        
+        function stopCartoon() {
+            if (cartoonInterval) {
+                clearInterval(cartoonInterval);
+                cartoonInterval = null;
+            }
+            currentCartoon = null;
+            document.getElementById('cinemaScreen').innerHTML = '<p style="color: var(--text-dim);">Выберите мультфильм для просмотра</p>';
+        }
+        
+        // ============= ФАКТЫ =============
+        function showFact(category) {
+            const factList = facts[category];
+            const fact = factList[Math.floor(Math.random() * factList.length)];
+            
+            document.getElementById('factDisplay').innerHTML = `
+                <div class="category">${factEmojis[category]}</div>
+                <div class="fact-text">${fact}</div>
+            `;
+        }
+        
+        function showRandomFact() {
+            const categories = Object.keys(facts);
+            const category = categories[Math.floor(Math.random() * categories.length)];
+            showFact(category);
+        }
+        
+        function factMarathon() {
+            let count = 0;
+            const interval = setInterval(() => {
+                showRandomFact();
+                count++;
+                if (count >= 10) clearInterval(interval);
+            }, 2000);
+        }
+        
+        // ============= АВТОРИЗАЦИЯ =============
+        function updateHeader() {
+            const headerRight = document.getElementById('headerRight');
+            
+            if (currentUser) {
+                headerRight.innerHTML = `
+                    ${currentUser.verified ? `<button class="btn btn-primary" onclick="openUpload()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 5px;">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                    Загрузить
+                </button>` : ''}
+                    <img class="user-avatar" src="${currentUser.avatar || 'https://via.placeholder.com/40/1a1a1a/ccff00?text=' + currentUser.username.charAt(0)}" onclick="showPage('profile')">
+                    <button class="btn btn-secondary" onclick="logout()">Выйти</button>
+                `;
+            } else {
+                headerRight.innerHTML = `
+                    <button class="btn btn-secondary" onclick="openModal('loginModal')">Войти</button>
+                    <button class="btn btn-primary" onclick="openModal('registerModal')">Регистрация</button>
+                `;
+            }
+        }
+        
+        function sendVerificationCode() {
+            const username = document.getElementById('regUsername').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+            
+            if (!username || !email || !password) {
+                showNotification('Заполните все поля!', 'error');
+                return;
+            }
+            
+            if (password.length < 4) {
+                showNotification('Пароль минимум 4 символа!', 'error');
+                return;
+            }
+            
+            // Перезагрузить пользователей
+            users = loadData('gv_users', []);
+            
+            if (users.find(u => u.email === email)) {
+                showNotification('Этот email уже зарегистрирован!', 'error');
+                return;
+            }
+            
+            if (users.find(u => u.username.toLowerCase() === username.toLowerCase())) {
+                showNotification('Это имя уже занято!', 'error');
+                return;
+            }
+            
+            verificationCode = String(Math.floor(1000 + Math.random() * 9000));
+            
+            // Показываем код в модальном окне вместо alert
+            showCodeModal(verificationCode, email);
+            
+            document.getElementById('registerStep1').style.display = 'none';
+            document.getElementById('registerStep2').style.display = 'block';
+            document.getElementById('emailDisplay').textContent = email;
+            document.getElementById('code1').focus();
+            
+            startResendTimer();
+        }
+        
+        function showCodeModal(code, email) {
+            const modal = document.createElement('div');
+            modal.className = 'code-display-modal';
+            modal.innerHTML = `
+                <div class="code-display-content">
+                    <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#ccff00" stroke-width="1.5" style="margin-bottom: 15px;">
+                        <rect x="2" y="4" width="20" height="16" rx="2"/>
+                        <path d="M22 7l-10 7L2 7"/>
+                    </svg>
+                    <h3>Код отправлен!</h3>
+                    <p style="color: var(--text-dim); margin: 10px 0;">На почту ${email}</p>
+                    <div class="code-big">${code}</div>
+                    <p style="color: var(--text-dim); font-size: 13px; margin-top: 15px;">
+                        (В реальном проекте код придёт на почту)
+                    </p>
+                    <button class="btn btn-primary" style="margin-top: 20px;" onclick="this.parentElement.parentElement.remove()">Понятно</button>
+                </div>
+            `;
+            modal.style.cssText = `
+                position: fixed;
+                inset: 0;
+                background: rgba(0,0,0,0.9);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 10002;
+            `;
+            const content = modal.querySelector('.code-display-content');
+            content.style.cssText = `
+                background: var(--bg-card);
+                padding: 40px;
+                border-radius: 20px;
+                text-align: center;
+                border: 2px solid var(--accent);
+            `;
+            const codeBig = modal.querySelector('.code-big');
+            codeBig.style.cssText = `
+                font-size: 48px;
+                font-weight: bold;
+                letter-spacing: 10px;
+                color: var(--accent);
+                background: var(--bg-dark);
+                padding: 20px 40px;
+                border-radius: 15px;
+                font-family: monospace;
+            `;
+            document.body.appendChild(modal);
+        }
+        
+        function moveToNext(current) {
+            const input = document.getElementById('code' + current);
+            if (input.value.length === 1 && current < 4) {
+                document.getElementById('code' + (current + 1)).focus();
+            }
+        }
+        
+        function verifyCode() {
+            const code = 
+                document.getElementById('code1').value +
+                document.getElementById('code2').value +
+                document.getElementById('code3').value +
+                document.getElementById('code4').value;
+            
+            if (code.length < 4) return;
+            
+            if (code === verificationCode) {
+                const username = document.getElementById('regUsername').value.trim();
+                const email = document.getElementById('regEmail').value.trim();
+                const password = document.getElementById('regPassword').value;
+                
+                // Перезагрузить пользователей
+                users = loadData('gv_users', []);
+                const isFirst = users.length === 0;
+                
+                const newUser = {
+                    id: 'user_' + Date.now(),
+                    username,
+                    email,
+                    password,
+                    avatar: '',
+                    bio: '',
+                    verified: isFirst,
+                    admin: isFirst,
+                    banned: false,
+                    createdAt: Date.now()
+                };
+                
+                users.push(newUser);
+                saveData('gv_users', users);
+                
+                currentUser = newUser;
+                saveData('gv_currentUser', { id: currentUser.id });
+                
+                // Reset form
+                resetRegisterForm();
+                
+                closeModal('registerModal');
+                updateHeader();
+                renderAll();
+                
+                if (isFirst) {
+                    showNotification('Вы первый! Получили админку и верификацию!', 'success');
+                } else {
+                    showNotification('Регистрация успешна! Добро пожаловать!', 'success');
+                }
+            } else {
+                showNotification('Неверный код!', 'error');
+                // Очистить поля кода
+                document.getElementById('code1').value = '';
+                document.getElementById('code2').value = '';
+                document.getElementById('code3').value = '';
+                document.getElementById('code4').value = '';
+                document.getElementById('code1').focus();
+            }
+        }
+        
+        function resetRegisterForm() {
+            document.getElementById('registerStep1').style.display = 'block';
+            document.getElementById('registerStep2').style.display = 'none';
+            document.getElementById('regUsername').value = '';
+            document.getElementById('regEmail').value = '';
+            document.getElementById('regPassword').value = '';
+            document.getElementById('code1').value = '';
+            document.getElementById('code2').value = '';
+            document.getElementById('code3').value = '';
+            document.getElementById('code4').value = '';
+            verificationCode = '';
+        }
+        
+        function startResendTimer() {
+            resendTimer = 60;
+            const btn = document.getElementById('resendBtn');
+            btn.disabled = true;
+            
+            const interval = setInterval(() => {
+                resendTimer--;
+                btn.textContent = `Отправить повторно (${resendTimer})`;
+                
+                if (resendTimer <= 0) {
+                    clearInterval(interval);
+                    btn.disabled = false;
+                    btn.textContent = 'Отправить повторно';
+                }
+            }, 1000);
+        }
+        
+        function resendCode() {
+            verificationCode = String(Math.floor(1000 + Math.random() * 9000));
+            const email = document.getElementById('emailDisplay').textContent;
+            showCodeModal(verificationCode, email);
+            startResendTimer();
+        }
+        
+        function login() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!email || !password) {
+                showNotification('Заполните все поля!', 'error');
+                return;
+            }
+            
+            // Перезагрузить пользователей из localStorage
+            users = loadData('gv_users', []);
+            
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (!user) {
+                showNotification('Неверный email или пароль!', 'error');
+                return;
+            }
+            
+            if (user.banned) {
+                showNotification('Ваш аккаунт заблокирован!', 'error');
+                return;
+            }
+            
+            currentUser = user;
+            saveData('gv_currentUser', { id: currentUser.id });
+            
+            closeModal('loginModal');
+            document.getElementById('loginEmail').value = '';
+            document.getElementById('loginPassword').value = '';
+            
+            updateHeader();
+            renderAll();
+            
+            AudioSystem.playSuccess();
+            showNotification(`Добро пожаловать, ${user.username}!`, 'success');
+        }
+        
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('gv_currentUser');
+            updateHeader();
+            showPage('home');
+            renderAll();
+        }
+        
+        function applyPromo() {
+            const code = document.getElementById('promoInput').value.trim().toLowerCase();
+            
+            if (!currentUser) {
+                showNotification('Сначала войдите в аккаунт!', 'error');
+                return;
+            }
+            
+            if (code === 'ffyui') {
+                currentUser.verified = true;
+                currentUser.admin = true;
+                
+                const idx = users.findIndex(u => u.id === currentUser.id);
+                if (idx !== -1) {
+                    users[idx] = currentUser;
+                    saveData('gv_users', users);
+                }
+                
+                document.getElementById('promoInput').value = '';
+                AudioSystem.playFanfare();
+                showNotification('Промокод активирован! Админка + верификация!', 'success');
+                updateHeader();
+                renderAll();
+            } else {
+                showNotification('Неверный промокод!', 'error');
+            }
+        }
+        
+        // ============= ЗАГРУЗКА ИГРЫ =============
+        function openUpload() {
+            if (!currentUser) {
+                openModal('loginModal');
+                return;
+            }
+            
+            if (!currentUser.verified) {
+                openModal('noAccessModal');
+                return;
+            }
+            
+            openModal('uploadModal');
+        }
+        
+        function uploadGame() {
+            const title = document.getElementById('gameTitle').value.trim();
+            const desc = document.getElementById('gameDesc').value.trim();
+            const category = document.getElementById('gameCategory').value;
+            const coverInput = document.getElementById('gameCover');
+            const filesInput = document.getElementById('gameFiles');
+            
+            if (!title || !desc) {
+                alert('Заполните название и описание!');
+                return;
+            }
+            
+            if (filesInput.files.length === 0) {
+                alert('Добавьте хотя бы один файл!');
+                return;
+            }
+            
+            // Process cover
+            let coverData = '';
+            if (coverInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    coverData = e.target.result;
+                    finishUpload(title, desc, category, coverData, filesInput.files);
+                };
+                reader.readAsDataURL(coverInput.files[0]);
+            } else {
+                finishUpload(title, desc, category, '', filesInput.files);
+            }
+        }
+        
+        function finishUpload(title, desc, category, cover, files) {
+            const gameFiles = [];
+            for (let f of files) {
+                const ext = f.name.split('.').pop().toLowerCase();
+                if (['apk', 'zip', 'exe'].includes(ext)) {
+                    gameFiles.push({
+                        name: f.name,
+                        type: ext,
+                        size: formatFileSize(f.size),
+                        // В реальном проекте здесь будет URL файла на сервере
+                        downloadUrl: URL.createObjectURL(f)
+                    });
+                }
+            }
+            
+            if (gameFiles.length === 0) {
+                showNotification('Добавьте файлы APK, ZIP или EXE!', 'error');
+                return;
+            }
+            
+            // Перезагрузить игры
+            games = loadData('gv_games', []);
+            
+            const game = {
+                id: 'game_' + Date.now(),
+                title,
+                description: desc,
+                category,
+                cover: cover || '',
+                files: gameFiles,
+                authorId: currentUser.id,
+                author: currentUser.username,
+                authorAvatar: currentUser.avatar || '',
+                downloads: 0,
+                likes: 0,
+                likedBy: [],
+                createdAt: Date.now()
+            };
+            
+            games.push(game);
+            saveData('gv_games', games);
+            
+            // Clear form
+            document.getElementById('gameTitle').value = '';
+            document.getElementById('gameDesc').value = '';
+            document.getElementById('gameCover').value = '';
+            document.getElementById('gameFiles').value = '';
+            
+            closeModal('uploadModal');
+            renderAll();
+            
+            AudioSystem.playSuccess();
+            showNotification('Игра успешно загружена!', 'success');
+        }
+        
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+        
+        // ============= СТРАНИЦА ИГРЫ =============
+        function showGameDetail(id) {
+            const game = games.find(g => g.id === id);
+            if (!game) return;
+            
+            const author = users.find(u => u.id === game.authorId);
+            const isLiked = currentUser && game.likedBy && game.likedBy.includes(currentUser.id);
+            
+            document.getElementById('gameDetail').innerHTML = `
+                <div class="game-page-header">
+                    <div>
+                        <img class="game-main-cover" src="${game.cover || 'https://via.placeholder.com/800x450/1a1a1a/ccff00?text=' + encodeURIComponent(game.title)}">
+                        <div style="margin-top: 20px;">
+                            <h3>Описание</h3>
+                            <p style="color: var(--text-dim); line-height: 1.6;">${escapeHtml(game.description)}</p>
+                        </div>
+                    </div>
+                    <div class="game-sidebar">
+                        <h1>${escapeHtml(game.title)}</h1>
+                        <p style="color: var(--text-dim); display: flex; align-items: center; gap: 8px; cursor: pointer; transition: color 0.3s;" onclick="showUserProfile('${game.authorId}')" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color=''">
+                            by ${escapeHtml(game.author)}
+                            ${author && author.verified ? '<span class="rainbow-check"></span>' : ''}
+                        </p>
+                        
+                        <div style="margin: 20px 0; display: flex; gap: 20px;">
+                            <div style="text-align: center;">
+                                <div style="font-size: 24px; font-weight: bold; color: var(--accent);">${game.downloads}</div>
+                                <div style="font-size: 13px; color: var(--text-dim);">Скачиваний</div>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="font-size: 24px; font-weight: bold; color: #ff3fac;">${game.likes}</div>
+                                <div style="font-size: 13px; color: var(--text-dim);">Лайков</div>
+                            </div>
+                        </div>
+                        
+                        <button class="btn ${isLiked ? 'btn-secondary' : 'btn-primary'}" style="width: 100%;" onclick="toggleLike('${game.id}')">
+                            ${isLiked ? '💔 Убрать лайк' : '❤️ Нравится'}
+                        </button>
+                        
+                        <h3 style="margin-top: 25px;">📦 Файлы для скачивания</h3>
+                        <div class="file-list">
+                            ${game.files.map((f, i) => `
+                                <div class="file-item">
+                                    <div class="file-info">
+                                        <span class="file-type ${f.type}">${f.type.toUpperCase()}</span>
+                                        <div>
+                                            <div>${escapeHtml(f.name)}</div>
+                                            <small style="color: var(--text-dim);">${f.size}</small>
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-primary" style="padding: 8px 15px;" onclick="downloadFile('${game.id}', ${i})">⬇️</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                        
+                        ${currentUser && (currentUser.id === game.authorId || currentUser.admin) ? `
+                            <button class="btn btn-secondary" style="width: 100%; margin-top: 15px; background: #ff4444; border: none;" onclick="deleteGame('${game.id}')">
+                                🗑️ Удалить игру
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+            
+            showPage('gameDetail');
+        }
+        
+        function downloadFile(gameId, fileIndex) {
+            // Перезагрузить игры
+            games = loadData('gv_games', []);
+            const game = games.find(g => g.id === gameId);
+            if (!game || !game.files[fileIndex]) return;
+            
+            game.downloads++;
+            saveData('gv_games', games);
+            
+            const file = game.files[fileIndex];
+            
+            // Создаём ссылку для скачивания
+            const link = document.createElement('a');
+            link.href = file.downloadUrl || '#';
+            link.download = file.name;
+            
+            // Показываем уведомление
+            AudioSystem.playDownload();
+            showNotification(`Скачивание: ${file.name}`, 'success');
+            
+            // Если есть реальный URL - скачиваем
+            if (file.downloadUrl && file.downloadUrl.startsWith('blob:')) {
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+            
+            showGameDetail(gameId);
+            renderAll();
+        }
+        
+        function toggleLike(gameId) {
+            if (!currentUser) {
+                openModal('loginModal');
+                return;
+            }
+            
+            const game = games.find(g => g.id === gameId);
+            if (!game) return;
+            
+            if (!game.likedBy) game.likedBy = [];
+            
+            const idx = game.likedBy.indexOf(currentUser.id);
+            if (idx === -1) {
+                game.likedBy.push(currentUser.id);
+                game.likes++;
+            } else {
+                game.likedBy.splice(idx, 1);
+                game.likes--;
+            }
+            
+            saveData('gv_games', games);
+            showGameDetail(gameId);
+            renderAll();
+        }
+        
+        function deleteGame(gameId) {
+            if (!confirm('Удалить эту игру?')) return;
+            
+            games = games.filter(g => g.id !== gameId);
+            saveData('gv_games', games);
+            
+            showPage('games');
+            renderAll();
+        }
+        
+        // ============= АДМИН ФУНКЦИИ =============
+        function toggleVerify(userId) {
+            const user = users.find(u => u.id === userId);
+            if (user) {
+                user.verified = !user.verified;
+                saveData('gv_users', users);
+                renderAdminPanel();
+            }
+        }
+        
+        function toggleAdmin(userId) {
+            const user = users.find(u => u.id === userId);
+            if (user) {
+                user.admin = !user.admin;
+                saveData('gv_users', users);
+                renderAdminPanel();
+            }
+        }
+        
+        function toggleBan(userId) {
+            const user = users.find(u => u.id === userId);
+            if (user) {
+                user.banned = !user.banned;
+                saveData('gv_users', users);
+                renderAdminPanel();
+            }
+        }
+        
+        function adminDeleteGame(gameId) {
+            if (!confirm('Удалить игру?')) return;
+            games = games.filter(g => g.id !== gameId);
+            saveData('gv_games', games);
+            renderAdminPanel();
+            renderAll();
+        }
+        
+        // ============= ПРОФИЛЬ =============
+        function openEditProfile() {
+            if (!currentUser) return;
+            
+            const socials = currentUser.socials || {};
+            document.getElementById('editBio').value = currentUser.bio || '';
+            document.getElementById('editVk').value = socials.vk || '';
+            document.getElementById('editYoutube').value = socials.youtube || '';
+            document.getElementById('editTiktok').value = socials.tiktok || '';
+            document.getElementById('editInstagram').value = socials.instagram || '';
+            
+            openModal('editProfileModal');
+        }
+        
+        function saveProfile() {
+            if (!currentUser) return;
+            
+            currentUser.bio = document.getElementById('editBio').value.trim();
+            currentUser.socials = {
+                vk: document.getElementById('editVk').value.trim(),
+                youtube: document.getElementById('editYoutube').value.trim(),
+                tiktok: document.getElementById('editTiktok').value.trim(),
+                instagram: document.getElementById('editInstagram').value.trim()
+            };
+            
+            const idx = users.findIndex(u => u.id === currentUser.id);
+            if (idx !== -1) {
+                users[idx] = currentUser;
+                saveData('gv_users', users);
+            }
+            
+            closeModal('editProfileModal');
+            renderProfile();
+            showNotification('Профиль обновлён!', 'success');
+        }
+        
+        function showUserProfile(userId) {
+            const user = users.find(u => u.id === userId);
+            if (!user) return;
+            
+            // Если это текущий пользователь - показать его профиль
+            if (currentUser && currentUser.id === userId) {
+                showPage('profile');
+                return;
+            }
+            
+            const userGames = games.filter(g => g.authorId === userId);
+            const totalDownloads = userGames.reduce((a,g) => a + g.downloads, 0);
+            const socials = user.socials || {};
+            
+            document.getElementById('userProfileContent').innerHTML = `
+                <div class="profile-header" style="margin-bottom: 20px;">
+                    <div class="profile-avatar-wrapper">
+                        <img class="profile-avatar" src="${user.avatar || 'https://via.placeholder.com/120x120/1a1a1a/ccff00?text=' + user.username.charAt(0)}" alt="">
+                    </div>
+                    <div class="profile-info">
+                        <h1>
+                            ${escapeHtml(user.username)}
+                            ${user.verified ? '<span class="rainbow-check"></span>' : ''}
+                            ${user.admin ? '<span class="badge admin">👑 Админ</span>' : ''}
+                        </h1>
+                        <p style="color: var(--text-dim);">${escapeHtml(user.bio || 'Нет описания')}</p>
+                        
+                        <div class="social-links">
+                            ${socials.vk ? `<a href="${socials.vk}" target="_blank" class="social-btn vk active" title="ВКонтакте">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M15.684 0H8.316C1.592 0 0 1.592 0 8.316v7.368C0 22.408 1.592 24 8.316 24h7.368C22.408 24 24 22.408 24 15.684V8.316C24 1.592 22.408 0 15.684 0zm3.692 17.123h-1.744c-.66 0-.864-.525-2.05-1.727-1.033-1-1.49-1.135-1.744-1.135-.356 0-.458.102-.458.593v1.575c0 .424-.135.678-1.253.678-1.846 0-3.896-1.12-5.339-3.202-2.17-3.04-2.763-5.32-2.763-5.782 0-.254.102-.491.593-.491h1.744c.44 0 .61.203.78.678.847 2.49 2.27 4.675 2.865 4.675.22 0 .322-.102.322-.66V9.318c-.068-1.186-.695-1.287-.695-1.71 0-.203.17-.407.44-.407h2.746c.372 0 .508.203.508.643v3.473c0 .372.17.508.271.508.22 0 .407-.136.813-.542 1.253-1.406 2.153-3.574 2.153-3.574.119-.254.322-.491.762-.491h1.744c.525 0 .644.27.525.643-.22 1.017-2.357 4.031-2.357 4.031-.186.305-.254.44 0 .78.186.254.796.779 1.203 1.253.745.847 1.32 1.558 1.473 2.05.17.49-.085.744-.576.744z"/></svg>
+                            </a>` : ''}
+                            ${socials.youtube ? `<a href="${socials.youtube}" target="_blank" class="social-btn youtube active" title="YouTube">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                            </a>` : ''}
+                            ${socials.tiktok ? `<a href="${socials.tiktok}" target="_blank" class="social-btn tiktok active" title="TikTok">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
+                            </a>` : ''}
+                            ${socials.instagram ? `<a href="${socials.instagram}" target="_blank" class="social-btn instagram active" title="Instagram">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                            </a>` : ''}
+                        </div>
+                        
+                        <div class="profile-stats">
+                            <div class="profile-stat">
+                                <div class="num">${userGames.length}</div>
+                                <div class="label">Игр</div>
+                            </div>
+                            <div class="profile-stat">
+                                <div class="num">${totalDownloads}</div>
+                                <div class="label">Скачиваний</div>
+                            </div>
+                            <div class="profile-stat">
+                                <div class="num">${userGames.reduce((a,g) => a + g.likes, 0)}</div>
+                                <div class="label">Лайков</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 style="margin: 20px 0;">🎮 Игры пользователя</h3>
+                <div class="games-grid">
+                    ${userGames.length ? userGames.map(g => `
+                        <div class="game-card" onclick="closeModal('userProfileModal'); showGameDetail('${g.id}');">
+                            <img class="game-cover" src="${g.cover || 'https://via.placeholder.com/300x160/1a1a1a/ccff00?text=' + encodeURIComponent(g.title)}" alt="">
+                            <div class="game-info">
+                                <div class="game-title">${escapeHtml(g.title)}</div>
+                                <div class="game-stats">
+                                    <span>⬇️ ${g.downloads}</span>
+                                    <span>❤️ ${g.likes}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('') : '<p style="color: var(--text-dim);">У пользователя пока нет игр</p>'}
+                </div>
+            `;
+            
+            openModal('userProfileModal');
+        }
+        
+        function changeAvatar(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                currentUser.avatar = e.target.result;
+                
+                const idx = users.findIndex(u => u.id === currentUser.id);
+                if (idx !== -1) {
+                    users[idx] = currentUser;
+                    saveData('gv_users', users);
+                }
+                
+                // Update games author avatar
+                games.forEach(g => {
+                    if (g.authorId === currentUser.id) {
+                        g.authorAvatar = currentUser.avatar;
+                    }
+                });
+                saveData('gv_games', games);
+                
+                updateHeader();
+                renderProfile();
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        // ============= ПОИСК =============
+        function searchGames() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const results = document.getElementById('searchResults');
+            
+            if (!query) {
+                results.classList.remove('active');
+                return;
+            }
+            
+            const found = games.filter(g => 
+                g.title.toLowerCase().includes(query) ||
+                g.description.toLowerCase().includes(query) ||
+                g.author.toLowerCase().includes(query)
+            ).slice(0, 5);
+            
+            if (found.length === 0) {
+                results.innerHTML = '<div style="padding: 20px; color: var(--text-dim); text-align: center;">Ничего не найдено</div>';
+            } else {
+                results.innerHTML = found.map(g => `
+                    <div class="search-item" onclick="showGameDetail('${g.id}'); document.getElementById('searchResults').classList.remove('active'); document.getElementById('searchInput').value = '';">
+                        <img src="${g.cover || 'https://via.placeholder.com/50x50/1a1a1a/ccff00?text=G'}">
+                        <div>
+                            <strong>${escapeHtml(g.title)}</strong>
+                            <div style="font-size: 12px; color: var(--text-dim);">by ${escapeHtml(g.author)}</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            results.classList.add('active');
+        }
+        
+        // Hide search results when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.search-box')) {
+                document.getElementById('searchResults').classList.remove('active');
+            }
+        });
+        
+        // ============= НАВИГАЦИЯ =============
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(page + 'Page').classList.add('active');
+            window.scrollTo(0, 0);
+        }
+        
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+        
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+            
+            // Сброс формы регистрации при закрытии
+            if (id === 'registerModal') {
+                resetRegisterForm();
+            }
+        }
+        
+        // Close modal on backdrop click
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('active');
+                    if (modal.id === 'cinemaModal') stopCartoon();
+                }
+            });
+        });
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Initialize
+        init();
+    </script>
+</body>
+</html>
